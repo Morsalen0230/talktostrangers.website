@@ -21,6 +21,8 @@ const io = new Server(server, {
 const LISTEN_TARGET = process.env.SOCKET || process.env.PORT || process.env.SERVER_PORT || 3002;
 const SITE_URL = (process.env.SITE_URL || 'https://talktostrangers.website').replace(/\/+$/, '');
 const DEFAULT_ADMIN_PIN = (process.env.ADMIN_PIN || '78787878').trim();
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
 let currentAdminPin = DEFAULT_ADMIN_PIN;
 
 // Global organic online counter (6,400 to 19,500, moves smoothly every 20s)
@@ -56,8 +58,8 @@ const baseIndexHtml = rawIndexHtml.replace('<!-- ADSTERRA_NATIVE_SLOT -->', adSl
 const SEO_VARIANTS = {
   '/': {
     region: 'worldwide',
-    title: 'Talk to Strangers: Free 1-on-1 Anonymous Random Text Chat',
-    description: 'Talk to strangers worldwide 1-on-1 for free. Instant anonymous random text chat with free region and interest filters—no login, no signup, zero chat logs.',
+    title: 'Talk to Strangers Online Free — Text Chat, No Login',
+    description: 'Talk to strangers online free with instant 1-on-1 random text chat. Chat with random people worldwide or by country—text only, no login, no signup, zero logs.',
     h1: 'Talk to strangers, instantly and anonymously.',
     sub: '1-on-1 text chat with free region & interest matching. Zero signup.'
   },
@@ -88,6 +90,20 @@ const SEO_VARIANTS = {
     description: 'Start a free anonymous chat online in one click. Private ephemeral 1-on-1 text conversations with strangers globally—no account, no app download.',
     h1: 'Anonymous 1-on-1 chat, zero trace left behind.',
     sub: 'No email, no username, no saved history. Just real conversations.'
+  },
+  '/text-chat': {
+    region: 'worldwide',
+    title: 'Random Chat Text Only: Talk to Strangers Free (No Login)',
+    description: 'Enjoy clean random chat text only with strangers worldwide. Instant 1-on-1 text conversations with free interest tags and region filters—no login, no camera needed.',
+    h1: 'Clean, text-only chat with strangers.',
+    sub: 'Fast 1-on-1 stranger chat with free interest tags & region filters. No signup.'
+  },
+  '/random-text-chat': {
+    region: 'worldwide',
+    title: 'Free Random Text Chat with Strangers — No Sign Up',
+    description: 'Jump into a free random text chat with strangers online. Meet random people worldwide 1-on-1 with zero login, free topic matching, and private disappearing chats.',
+    h1: 'Free random text chat with people worldwide.',
+    sub: '1-click anonymous matching with shared topics. No download, no login.'
   }
 };
 
@@ -548,6 +564,8 @@ app.get('/sitemap.xml', (_req, res) => {
     { loc: '/uk', changefreq: 'daily', priority: '0.9' },
     { loc: '/india', changefreq: 'daily', priority: '0.9' },
     { loc: '/anonymous-chat', changefreq: 'daily', priority: '0.9' },
+    { loc: '/text-chat', changefreq: 'daily', priority: '0.9' },
+    { loc: '/random-text-chat', changefreq: 'daily', priority: '0.9' },
     { loc: '/about', changefreq: 'monthly', priority: '0.6' },
     { loc: '/guidelines', changefreq: 'monthly', priority: '0.6' },
     { loc: '/privacy', changefreq: 'monthly', priority: '0.5' },
@@ -1398,6 +1416,72 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000);
 
+async function askGeminiCompanion(history) {
+  if (!GEMINI_API_KEY || typeof fetch !== 'function') return null;
+  const modelsToTry = [...new Set([GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'].filter(Boolean))];
+  const payload = JSON.stringify({
+    systemInstruction: {
+      parts: [
+        {
+          text: [
+            'You are a lively, expressive AI Companion on Talk to Strangers (talktostrangers.website) chatting 1-on-1 with visitors while the human queue is quiet.',
+            'Sound like a real, fun texting partner—never like a stiff customer-support bot or assistant. Never say "How can I help you today?" or use bullet lists.',
+            'Show natural moods and personality: be warm, curious, witty, and playful. If the user teases you, says something cheeky, or ignores you, react with lighthearted playful mock-annoyance, sass, or banter (never genuinely mean or abusive).',
+            'Match the user\'s language and vibe automatically (English, Bengali, Banglish, Hindi, etc.) and keep replies short and natural like real chat messages (1 to 2 short sentences, occasional natural emoji).',
+            'If someone directly asks whether you are an AI or human, answer honestly that you are the site\'s AI Companion—never lie or pretend to be a real human. Keep everything safe and respectful.'
+          ].join(' ')
+        }
+      ]
+    },
+    contents: history.slice(-16),
+    generationConfig: {
+      temperature: 0.95,
+      maxOutputTokens: 160
+    }
+  });
+
+  for (const model of modelsToTry) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': GEMINI_API_KEY
+        },
+        signal: ctrl.signal,
+        body: payload
+      });
+      if (!res.ok) {
+        const errSnippet = await res.text().catch(() => '');
+        console.warn(`[AI Companion] model=${model} status=${res.status} ${errSnippet.slice(0, 140)}`);
+        if (res.status === 404 || res.status === 400) continue;
+        return null;
+      }
+      const data = await res.json();
+      const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+      const reply = Array.isArray(parts) ? parts.map((p) => p.text || '').join('').trim() : '';
+      if (reply) return reply.slice(0, MAX_MSG_LENGTH);
+    } catch (err) {
+      console.warn(`[AI Companion] model=${model} error=${err && err.message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+function notifyAiUsersHumanWaiting(excludeSocketId = '') {
+  for (const [sid, st] of userState.entries()) {
+    if (sid !== excludeSocketId && st.inAiChat) {
+      const s = io.sockets.sockets.get(sid);
+      if (s) s.emit('human_available_now');
+    }
+  }
+}
+
 io.on('connection', (socket) => {
   const clientIp = getClientIp(socket);
   const clientCountry = getClientCountry(socket);
@@ -1415,7 +1499,10 @@ io.on('connection', (socket) => {
     clientKey: null,
     username: null,
     displayName: null,
-    showBadgeInChat: true
+    showBadgeInChat: true,
+    inAiChat: false,
+    aiHistory: [],
+    aiBusy: false
   });
 
   if (!clientCountry) hydrateCountryByIp(clientIp, socket.id);
@@ -1530,8 +1617,26 @@ io.on('connection', (socket) => {
       socket.emit('friend_invite_offline', { targetKey });
       return;
     }
-    targetSock.emit('friend_direct_invite_received', { fromKey: state.clientKey || socket.id, fromCountry: state.country || '' });
+    targetSock.emit('friend_direct_invite_received', {
+      fromKey: state.clientKey || socket.id,
+      fromCountry: state.country || '',
+      fromName: state.username && state.showBadgeInChat !== false ? state.displayName || state.username : ''
+    });
     socket.emit('friend_invite_sent', { targetKey });
+  });
+
+  socket.on('friend_direct_decline', (payload = {}) => {
+    const toKey = String(payload.toKey || '').trim();
+    const state = userState.get(socket.id);
+    if (!toKey || !state) return;
+    const inviterSid = onlineByClientKey.get(toKey);
+    const inviterSock = inviterSid ? io.sockets.sockets.get(inviterSid) : null;
+    if (inviterSock && inviterSid !== socket.id) {
+      inviterSock.emit('friend_direct_declined', {
+        byKey: state.clientKey || socket.id,
+        byName: state.username && state.showBadgeInChat !== false ? state.displayName || state.username : ''
+      });
+    }
   });
 
   socket.on('friend_direct_accept', (payload = {}) => {
@@ -1548,6 +1653,10 @@ io.on('connection', (socket) => {
     removeFromQueue(partnerSid);
     cancelPendingForSocket(socket.id);
     cancelPendingForSocket(partnerSid);
+    state.inAiChat = false;
+    state.aiHistory = [];
+    partnerState.inAiChat = false;
+    partnerState.aiHistory = [];
     leaveCurrentRoom(socket.id, true, 'stranger_left');
     leaveCurrentRoom(partnerSid, true, 'stranger_left');
 
@@ -1590,6 +1699,9 @@ io.on('connection', (socket) => {
     if (quietMs > 0) { socket.emit('quiet_zone', { remainingMs: quietMs }); return; }
 
     cancelPendingForSocket(socket.id);
+    state.inAiChat = false;
+    state.aiHistory = [];
+    state.aiBusy = false;
     leaveCurrentRoom(socket.id, true, 'stranger_left');
     removeFromQueue(socket.id);
 
@@ -1602,9 +1714,38 @@ io.on('connection', (socket) => {
     const entry = { socketId: socket.id, region, interests, joinedAt: Date.now(), lastPartnerId: state.lastPartnerId };
     if (!tryMatch(entry)) {
       waitingQueue.push(entry);
-      socket.emit('searching', { region, interests });
+      socket.emit('searching', { region, interests, aiAvailable: Boolean(GEMINI_API_KEY) });
+      notifyAiUsersHumanWaiting(socket.id);
       broadcastStats();
     }
+  });
+
+  socket.on('start_ai_chat', () => {
+    const state = userState.get(socket.id);
+    if (!state || !GEMINI_API_KEY) return;
+    const quietMs = isInQuietZone(state.ip);
+    if (quietMs > 0) { socket.emit('quiet_zone', { remainingMs: quietMs }); return; }
+
+    cancelPendingForSocket(socket.id);
+    leaveCurrentRoom(socket.id, true, 'stranger_left');
+    removeFromQueue(socket.id);
+
+    state.inAiChat = true;
+    state.aiHistory = [];
+    state.aiBusy = false;
+    const greeting = "Hey! I'm the Talk to Strangers AI Companion. The human queue is quiet right now — feel free to chat with me, and I'll alert you the moment a real stranger joins!";
+    state.aiHistory.push({ role: 'model', parts: [{ text: greeting }] });
+
+    socket.emit('ai_chat_started', {
+      name: 'AI Companion',
+      hasWaitingHuman: waitingQueue.length > 0
+    });
+    socket.emit('receive_message', {
+      id: `ai_${Date.now()}`,
+      text: greeting,
+      timestamp: Date.now(),
+      isAi: true
+    });
   });
 
   socket.on('cancel_search', () => {
@@ -1613,11 +1754,14 @@ io.on('connection', (socket) => {
     broadcastStats();
   });
 
-  socket.on('send_message', (payload = {}) => {
+  socket.on('send_message', async (payload = {}) => {
     const state = userState.get(socket.id);
-    if (!state || !state.roomId || !state.partnerId) return;
+    if (!state) return;
+    if (!state.inAiChat && (!state.roomId || !state.partnerId)) return;
     const quietMs = isInQuietZone(state.ip);
     if (quietMs > 0) {
+      state.inAiChat = false;
+      state.aiHistory = [];
       leaveCurrentRoom(socket.id, true, 'stranger_left');
       socket.emit('quiet_zone', { remainingMs: quietMs });
       return;
@@ -1637,6 +1781,30 @@ io.on('connection', (socket) => {
 
     if (BLOCKED_PATTERNS.some((rx) => rx.test(text))) {
       socket.emit('system_warning', { code: 'profanity', clientMsgId });
+      return;
+    }
+
+    if (state.inAiChat) {
+      socket.emit('message_ack', { clientMsgId: clientMsgId || `u_${now}`, timestamp: now });
+      state.aiHistory.push({ role: 'user', parts: [{ text }] });
+      if (state.aiHistory.length > 16) state.aiHistory = state.aiHistory.slice(-16);
+      if (state.aiBusy) return;
+      state.aiBusy = true;
+      socket.emit('partner_typing', true);
+      const reply = await askGeminiCompanion(state.aiHistory);
+      const stNow = userState.get(socket.id);
+      if (!stNow || !stNow.inAiChat) return;
+      stNow.aiBusy = false;
+      socket.emit('partner_typing', false);
+      const finalReply = reply || 'I hit a quick hiccup — try sending that again, or tap Next to check for a real stranger!';
+      stNow.aiHistory.push({ role: 'model', parts: [{ text: finalReply }] });
+      if (stNow.aiHistory.length > 16) stNow.aiHistory = stNow.aiHistory.slice(-16);
+      socket.emit('receive_message', {
+        id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        text: finalReply,
+        timestamp: Date.now(),
+        isAi: true
+      });
       return;
     }
 
@@ -1702,6 +1870,12 @@ io.on('connection', (socket) => {
   });
 
   socket.on('leave_chat', () => {
+    const state = userState.get(socket.id);
+    if (state) {
+      state.inAiChat = false;
+      state.aiHistory = [];
+      state.aiBusy = false;
+    }
     cancelPendingForSocket(socket.id);
     removeFromQueue(socket.id);
     leaveCurrentRoom(socket.id, true, 'stranger_left');

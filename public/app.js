@@ -25,7 +25,7 @@
     'If you could learn any skill overnight, what would it be?'
   ];
 
-  let themeMode = localStorage.getItem('tts_theme_mode') || 'dark';
+  let themeMode = localStorage.getItem('tts_theme') || 'light';
   let soundEnabled = localStorage.getItem('tts_sound') !== 'false';
   let selectedRegion = document.body.dataset.defaultRegion || 'worldwide';
   let interests = [];
@@ -44,6 +44,8 @@
   let currentUser = null;
   let authMode = 'login';
   let partnerProfile = null;
+  let isAiChat = false;
+  let aiOfferTimer = null;
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -92,7 +94,13 @@
 
     statusDot: $('statusDot'),
     chatStatusTitle: $('chatStatusTitle'),
+    aiPartnerBadge: $('aiPartnerBadge'),
+    partnerVerifiedIcon: $('partnerVerifiedIcon'),
     chatRegionBadge: $('chatRegionBadge'),
+    humanReadyBanner: $('humanReadyBanner'),
+    switchToHumanBtn: $('switchToHumanBtn'),
+    aiOfferBox: $('aiOfferBox'),
+    startAiChatBtn: $('startAiChatBtn'),
     chatMenuBtn: $('chatMenuBtn'),
     chatMenuDropdown: $('chatMenuDropdown'),
     menuBackHome: $('menuBackHome'),
@@ -139,10 +147,12 @@
     copyBackupCodeBtn: $('copyBackupCodeBtn'),
     restoreCodeInput: $('restoreCodeInput'),
     useBackupCodeBtn: $('useBackupCodeBtn'),
-    friendInviteToast: $('friendInviteToast'),
-    friendInviteText: $('friendInviteText'),
-    declineFriendInviteBtn: $('declineFriendInviteBtn'),
-    acceptFriendInviteBtn: $('acceptFriendInviteBtn'),
+    friendInviteStack: $('friendInviteStack'),
+    unfriendModal: $('unfriendModal'),
+    unfriendTargetName: $('unfriendTargetName'),
+    closeUnfriendBtn: $('closeUnfriendBtn'),
+    cancelUnfriendBtn: $('cancelUnfriendBtn'),
+    confirmUnfriendBtn: $('confirmUnfriendBtn'),
 
     livePollCard: $('livePollCard'),
     livePollQuestion: $('livePollQuestion'),
@@ -232,10 +242,10 @@
   }
 
   function applyTheme(mode) {
-    themeMode = mode === 'light' ? 'light' : 'dark';
-    localStorage.setItem('tts_theme_mode', themeMode);
+    themeMode = mode === 'dark' ? 'dark' : 'light';
+    localStorage.setItem('tts_theme', themeMode);
     document.documentElement.setAttribute('data-theme', themeMode);
-    if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', themeMode === 'light' ? '#f3f5fc' : '#070a13');
+    if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', themeMode === 'dark' ? '#0b111b' : '#f3f6fb');
     if (el.sunIcon) el.sunIcon.classList.toggle('hidden', themeMode === 'light');
     if (el.moonIcon) el.moonIcon.classList.toggle('hidden', themeMode === 'dark');
     if (el.topSunIcon) el.topSunIcon.classList.toggle('hidden', themeMode === 'light');
@@ -271,35 +281,47 @@
     }
   }
 
+  function clearAiOfferTimer() {
+    if (aiOfferTimer) { clearTimeout(aiOfferTimer); aiOfferTimer = null; }
+    if (el.aiOfferBox) el.aiOfferBox.classList.add('hidden');
+  }
+
   function getPartnerLabel() {
+    if (isAiChat) return 'AI Companion';
     return partnerProfile && partnerProfile.displayName ? partnerProfile.displayName : 'Stranger';
   }
 
   function syncChatMenuState() {
     const isConnected = chatState === 'connected' || chatState === 'reconnecting';
     const isSearching = chatState === 'searching';
+    const showHumanMod = chatState === 'connected' && !isAiChat;
     if (el.menuEndChat) el.menuEndChat.classList.toggle('hidden', !isConnected && !isSearching);
     if (el.menuEndChatLabel) el.menuEndChatLabel.textContent = isSearching ? 'Cancel search' : 'End chat';
     if (el.menuSaveChat) el.menuSaveChat.classList.toggle('is-disabled', sessionLog.length === 0);
-    if (el.menuModerationDivider) el.menuModerationDivider.classList.toggle('hidden', chatState !== 'connected');
-    if (el.menuReport) el.menuReport.classList.toggle('hidden', chatState !== 'connected');
-    if (el.menuBlock) el.menuBlock.classList.toggle('hidden', chatState !== 'connected');
+    if (el.menuModerationDivider) el.menuModerationDivider.classList.toggle('hidden', !showHumanMod);
+    if (el.menuReport) el.menuReport.classList.toggle('hidden', !showHumanMod);
+    if (el.menuBlock) el.menuBlock.classList.toggle('hidden', !showHumanMod);
   }
 
   function updateDynamicStatusText() {
     if (el.chatRegionBadge) {
-      el.chatRegionBadge.textContent =
-        chatState === 'connected' && partnerCountry
+      el.chatRegionBadge.textContent = isAiChat
+        ? '· AI Companion'
+        : chatState === 'connected' && partnerCountry
           ? `· ${partnerCountry}`
           : `· ${REGION_LABELS[selectedRegion] || 'Worldwide'}`;
     }
+    const showVerified = Boolean(!isAiChat && chatState === 'connected' && partnerProfile && partnerProfile.displayName);
+    if (el.partnerVerifiedIcon) el.partnerVerifiedIcon.classList.toggle('hidden', !showVerified);
+    if (el.aiPartnerBadge) el.aiPartnerBadge.classList.toggle('hidden', !(isAiChat && chatState === 'connected'));
     if (el.chatStatusTitle) {
       if (chatState === 'lobby') el.chatStatusTitle.textContent = 'Ready when you are';
       else if (chatState === 'searching') el.chatStatusTitle.textContent = 'Looking for a stranger...';
       else if (chatState === 'connected') {
-        el.chatStatusTitle.textContent =
-          partnerProfile && partnerProfile.displayName
-            ? `Chatting with ${partnerProfile.displayName} ✓`
+        el.chatStatusTitle.textContent = isAiChat
+          ? 'Chatting with AI Companion'
+          : showVerified
+            ? `Chatting with ${partnerProfile.displayName}`
             : 'Chatting with a stranger';
       }
       else if (chatState === 'reconnecting') el.chatStatusTitle.textContent = 'Reconnecting...';
@@ -411,7 +433,7 @@
   }
 
   function isAnyModalOpen() {
-    return [el.authModal, el.securityModal, el.reportModal, el.friendsModal, el.adminWarningModal].some(
+    return [el.authModal, el.securityModal, el.reportModal, el.friendsModal, el.unfriendModal, el.adminWarningModal].some(
       (m) => m && !m.classList.contains('hidden')
     );
   }
@@ -698,6 +720,9 @@
       el.mobileInterestInput.value = '';
     }
     notifiedPrefChange = false;
+    isAiChat = false;
+    clearAiOfferTimer();
+    if (el.humanReadyBanner) el.humanReadyBanner.classList.add('hidden');
     resetSkipConfirm();
     clearReconnectSafetyTimer();
     currentRoomId = null;
@@ -728,6 +753,9 @@
   }
 
   function returnToLanding() {
+    isAiChat = false;
+    clearAiOfferTimer();
+    if (el.humanReadyBanner) el.humanReadyBanner.classList.add('hidden');
     resetSkipConfirm();
     clearReconnectSafetyTimer();
     currentRoomId = null;
@@ -780,7 +808,98 @@
   let friendsList = [];
   try { friendsList = JSON.parse(localStorage.getItem('tts_friends') || '[]'); if (!Array.isArray(friendsList)) friendsList = []; } catch { friendsList = []; }
   let friendOnlineSet = new Set();
-  let friendUnlocked = false, friendReqSent = false, isFriendChat = false, pendingInviteFrom = null;
+  let friendUnlocked = false, friendReqSent = false, isFriendChat = false;
+  let pendingInvites = []; // [{ fromKey, name, country, ts }]
+  let pendingUnfriend = null; // { key, name }
+
+  function closeUnfriendModal() {
+    pendingUnfriend = null;
+    if (el.unfriendModal) el.unfriendModal.classList.add('hidden');
+  }
+
+  function openUnfriendModal(friendObj) {
+    if (!friendObj || !el.unfriendModal) return;
+    pendingUnfriend = { key: friendObj.key, name: friendObj.name || 'Friend' };
+    if (el.unfriendTargetName) el.unfriendTargetName.textContent = pendingUnfriend.name;
+    el.unfriendModal.classList.remove('hidden');
+  }
+
+  function renderInviteStack() {
+    if (!el.friendInviteStack) return;
+    if (!pendingInvites.length) {
+      el.friendInviteStack.classList.add('hidden');
+      el.friendInviteStack.innerHTML = '';
+      return;
+    }
+    el.friendInviteStack.innerHTML = '';
+    if (pendingInvites.length > 1) {
+      const badge = document.createElement('div');
+      badge.className = 'fit-queue-label';
+      badge.textContent = `${pendingInvites.length} incoming chat invites`;
+      el.friendInviteStack.appendChild(badge);
+    }
+    pendingInvites.forEach((inv) => {
+      const card = document.createElement('div');
+      card.className = 'friend-invite-card';
+
+      const left = document.createElement('div');
+      left.className = 'fit-left';
+      const av = document.createElement('span');
+      av.className = 'fit-avatar';
+      av.textContent = (inv.name || 'F').trim().charAt(0).toUpperCase() || 'F';
+      const meta = document.createElement('div');
+      meta.className = 'fit-meta';
+      const title = document.createElement('div');
+      title.className = 'fit-text';
+      title.textContent = inv.name;
+      const sub = document.createElement('div');
+      sub.className = 'fit-sub';
+      sub.textContent = `Wants to chat${inv.country ? ' · ' + inv.country : ''}`;
+      meta.appendChild(title);
+      meta.appendChild(sub);
+      left.appendChild(av);
+      left.appendChild(meta);
+
+      const acts = document.createElement('div');
+      acts.className = 'fit-actions';
+      const dec = document.createElement('button');
+      dec.type = 'button';
+      dec.className = 'btn-fit-decline';
+      dec.textContent = 'Later';
+      dec.addEventListener('click', () => {
+        pendingInvites = pendingInvites.filter((x) => x.fromKey !== inv.fromKey);
+        socket.emit('friend_direct_decline', { toKey: inv.fromKey });
+        renderInviteStack();
+      });
+      const acc = document.createElement('button');
+      acc.type = 'button';
+      acc.className = 'btn-fit-accept';
+      acc.textContent = 'Join';
+      acc.addEventListener('click', () => {
+        const others = pendingInvites.filter((x) => x.fromKey !== inv.fromKey);
+        others.forEach((o) => socket.emit('friend_direct_decline', { toKey: o.fromKey }));
+        pendingInvites = [];
+        renderInviteStack();
+        socket.emit('friend_direct_accept', { fromKey: inv.fromKey });
+      });
+      acts.appendChild(dec);
+      acts.appendChild(acc);
+
+      card.appendChild(left);
+      card.appendChild(acts);
+      el.friendInviteStack.appendChild(card);
+    });
+    el.friendInviteStack.classList.remove('hidden');
+  }
+
+  // Auto-prune stale unanswered invites older than 45 seconds
+  setInterval(() => {
+    if (!pendingInvites.length) return;
+    const now = Date.now();
+    const before = pendingInvites.length;
+    pendingInvites = pendingInvites.filter((x) => now - x.ts < 45000);
+    if (pendingInvites.length !== before) renderInviteStack();
+  }, 5000);
 
   function saveFriends() { localStorage.setItem('tts_friends', JSON.stringify(friendsList)); }
   function resetFriendState(fc = false) {
@@ -790,7 +909,7 @@
     if (el.friendTooltip) el.friendTooltip.classList.add('hidden');
   }
   function maybeUnlockFriends() {
-    if (chatState !== 'connected' || isFriendChat || friendUnlocked) return;
+    if (chatState !== 'connected' || isFriendChat || isAiChat || friendUnlocked) return;
     if (sessionLog.length >= 3) {
       friendUnlocked = true;
       if (el.addFriendWrap) el.addFriendWrap.classList.remove('hidden');
@@ -862,13 +981,8 @@
         setTimeout(() => { cb.textContent = 'Chat'; }, 2500);
       });
       const db = document.createElement('button');
-      db.type = 'button'; db.className = 'btn-f-del'; db.textContent = '×';
-      db.addEventListener('click', () => {
-        friendsList = friendsList.filter((x) => x.key !== f.key);
-        saveFriends();
-        renderFriendsSidebar();
-        if (currentUser && authToken) syncAccountToCloud({ friends: friendsList });
-      });
+      db.type = 'button'; db.className = 'btn-f-del'; db.title = 'Remove friend'; db.textContent = '×';
+      db.addEventListener('click', () => openUnfriendModal(f));
       btns.appendChild(cb); btns.appendChild(db);
       item.appendChild(info); item.appendChild(btns);
       el.friendsListWrap.appendChild(item);
@@ -987,7 +1101,7 @@
     if (loggedIn) {
       const display = currentUser.displayName || currentUser.username || 'Member';
       const initial = display.trim().charAt(0).toUpperCase() || 'M';
-      const color = currentUser.avatarColor || '#6366f1';
+      const color = currentUser.avatarColor || '#2563eb';
       if (el.userAvatarCircle) { el.userAvatarCircle.textContent = initial; el.userAvatarCircle.style.background = color; }
       if (el.userDisplayNameText) el.userDisplayNameText.textContent = display;
       if (el.userHandleText) el.userHandleText.textContent = `@${currentUser.username} · Verified`;
@@ -1125,8 +1239,123 @@
       if (el.chatOnlineCount) el.chatOnlineCount.textContent = txt;
     }
   });
+  function appendRoomIntroCard(sharedInterests = []) {
+    if (!el.messagesList) return;
+    const card = document.createElement('div');
+    card.className = 'room-intro-card';
+
+    const badge = document.createElement('div');
+    badge.className = 'ric-badge';
+    badge.innerHTML = `<svg class="btn-ico" aria-hidden="true"><use href="#ico-shield"></use></svg><span>${isFriendChat ? 'Direct Friend Room' : 'Ephemeral 1-on-1 Room'}</span>`;
+    card.appendChild(badge);
+
+    const title = document.createElement('div');
+    title.className = 'ric-title';
+    const pSpan = document.createElement('span');
+    pSpan.textContent =
+      partnerProfile && partnerProfile.displayName
+        ? `Connected with ${partnerProfile.displayName}`
+        : 'Connected with a stranger';
+    title.appendChild(pSpan);
+    if (partnerProfile && partnerProfile.displayName) {
+      const vSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      vSvg.setAttribute('class', 'verified-badge-svg');
+      vSvg.setAttribute('viewBox', '0 0 24 24');
+      vSvg.innerHTML = '<use href="#ico-verified"></use>';
+      title.appendChild(vSvg);
+    }
+    card.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'ric-sub';
+    const parts = [];
+    if (partnerCountry) parts.push(partnerCountry);
+    parts.push('Zero chat logs — messages vanish on exit');
+    sub.textContent = parts.join(' · ');
+    card.appendChild(sub);
+
+    if (Array.isArray(sharedInterests) && sharedInterests.length) {
+      const shared = document.createElement('div');
+      shared.className = 'ric-sub';
+      shared.style.color = 'var(--cyan)';
+      shared.style.fontWeight = '600';
+      shared.textContent = `Shared topics: ${sharedInterests.map((s) => '#' + s).join(', ')}`;
+      card.appendChild(shared);
+    }
+
+    const starters = document.createElement('div');
+    starters.className = 'ric-starters';
+    [
+      { label: 'Hey! How is your day going?', send: true },
+      { label: 'Where are you chatting from?', send: true },
+      { label: 'Random icebreaker', send: false }
+    ].forEach((item) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ric-starter-btn';
+      b.textContent = item.label;
+      b.addEventListener('click', () => {
+        if (chatState !== 'connected' || !el.messageInput) return;
+        if (item.send) {
+          el.messageInput.value = item.label;
+          if (el.chatForm) el.chatForm.requestSubmit();
+        } else {
+          el.messageInput.value = ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)];
+          resizeComposer();
+          el.messageInput.focus();
+        }
+        starters.remove();
+      });
+      starters.appendChild(b);
+    });
+    card.appendChild(starters);
+
+    el.messagesList.appendChild(card);
+    scrollToBottom();
+  }
+
+  socket.on('searching', (d = {}) => {
+    clearAiOfferTimer();
+    if (d.aiAvailable && chatState === 'searching') {
+      aiOfferTimer = setTimeout(() => {
+        if (chatState === 'searching' && el.aiOfferBox) {
+          el.aiOfferBox.classList.remove('hidden');
+        }
+      }, 10000);
+    }
+  });
+  socket.on('ai_chat_started', (d = {}) => {
+    clearReconnectSafetyTimer();
+    clearAiOfferTimer();
+    isAiChat = true;
+    chatState = 'connected';
+    currentRoomId = null;
+    partnerCountry = '';
+    partnerProfile = null;
+    resetFriendState(false);
+    resetSkipConfirm();
+    sessionLog = [];
+    showScreen('chat');
+    if (el.messagesList) { el.messagesList.innerHTML = ''; el.messagesList.classList.remove('hidden'); }
+    if (el.typingIndicator) el.typingIndicator.classList.add('hidden');
+    if (el.searchingState) el.searchingState.classList.add('hidden');
+    if (el.humanReadyBanner) el.humanReadyBanner.classList.toggle('hidden', !d.hasWaitingHuman);
+    setChatInputEnabled(true);
+    updateDynamicStatusText();
+    appendSystemMessage('Chatting with AI Companion (Beta). Tap Next anytime to match with a real stranger.', 'accent');
+    playTone(680, 0.09);
+  });
+  socket.on('human_available_now', () => {
+    if (isAiChat && chatState === 'connected' && el.humanReadyBanner) {
+      el.humanReadyBanner.classList.remove('hidden');
+      playTone(760, 0.1);
+    }
+  });
   socket.on('matched', (data) => {
     clearReconnectSafetyTimer();
+    clearAiOfferTimer();
+    isAiChat = false;
+    if (el.humanReadyBanner) el.humanReadyBanner.classList.add('hidden');
     chatState = 'connected';
     notifiedPrefChange = false;
     currentRoomId = data.roomId || null;
@@ -1141,15 +1370,7 @@
     if (el.searchingState) el.searchingState.classList.add('hidden');
     setChatInputEnabled(true);
     updateDynamicStatusText();
-    appendSystemMessage(
-      partnerProfile && partnerProfile.displayName
-        ? `Connected with ${partnerProfile.displayName} ✓. Say hi!`
-        : 'Connected with a stranger. Say hi!',
-      'accent'
-    );
-    if (Array.isArray(data.sharedInterests) && data.sharedInterests.length) {
-      appendSystemMessage(`Shared interests: ${data.sharedInterests.map((s) => '#' + s).join(', ')}`, 'accent');
-    }
+    appendRoomIntroCard(data.sharedInterests);
     playTone(720, 0.1);
   });
   socket.on('receive_message', (d) => {
@@ -1166,10 +1387,7 @@
   socket.on('partner_typing', (t) => {
     if (chatState === 'connected' && el.typingIndicator) {
       if (t && el.typingText) {
-        el.typingText.textContent =
-          partnerProfile && partnerProfile.displayName
-            ? `${partnerProfile.displayName} is typing...`
-            : 'Stranger is typing...';
+        el.typingText.textContent = `${getPartnerLabel()} is typing...`;
       }
       el.typingIndicator.classList.toggle('hidden', !t);
       if (t) scrollToBottom();
@@ -1257,11 +1475,21 @@
   });
   socket.on('friend_invite_offline', () => showToast('This friend is offline right now.'));
   socket.on('friend_invite_sent', () => showToast('Chat invite sent! Waiting for reply...'));
+  socket.on('friend_direct_declined', (d = {}) => {
+    const match = friendsList.find((f) => f.key === d.byKey);
+    const who = (match && match.name) || d.byName || 'Your friend';
+    showToast(`${who} is busy right now.`);
+  });
   socket.on('friend_direct_invite_received', (d = {}) => {
-    pendingInviteFrom = d.fromKey;
+    if (!d.fromKey) return;
     const match = friendsList.find((f) => f.key === d.fromKey);
-    if (el.friendInviteText) el.friendInviteText.textContent = `${match ? match.name : 'Your friend'} wants to chat!`;
-    if (el.friendInviteToast) el.friendInviteToast.classList.remove('hidden');
+    const name = (match && match.name) || d.fromName || 'Your friend';
+    const country = d.fromCountry || (match && match.country) || '';
+    pendingInvites = pendingInvites.filter((x) => x.fromKey !== d.fromKey);
+    pendingInvites.unshift({ fromKey: d.fromKey, name, country, ts: Date.now() });
+    if (pendingInvites.length > 5) pendingInvites.length = 5;
+    renderInviteStack();
+    playTone(680, 0.09);
   });
 
   // UI Bindings
@@ -1564,19 +1792,21 @@
       }
     });
   }
-  if (el.declineFriendInviteBtn) {
-    el.declineFriendInviteBtn.addEventListener('click', () => {
-      pendingInviteFrom = null;
-      if (el.friendInviteToast) el.friendInviteToast.classList.add('hidden');
-    });
+  if (el.closeUnfriendBtn) el.closeUnfriendBtn.addEventListener('click', closeUnfriendModal);
+  if (el.cancelUnfriendBtn) el.cancelUnfriendBtn.addEventListener('click', closeUnfriendModal);
+  if (el.unfriendModal) {
+    el.unfriendModal.addEventListener('click', (e) => { if (e.target === el.unfriendModal) closeUnfriendModal(); });
   }
-  if (el.acceptFriendInviteBtn) {
-    el.acceptFriendInviteBtn.addEventListener('click', () => {
-      if (el.friendInviteToast) el.friendInviteToast.classList.add('hidden');
-      if (pendingInviteFrom) {
-        socket.emit('friend_direct_accept', { fromKey: pendingInviteFrom });
-        pendingInviteFrom = null;
-      }
+  if (el.confirmUnfriendBtn) {
+    el.confirmUnfriendBtn.addEventListener('click', () => {
+      if (!pendingUnfriend) return;
+      const removedName = pendingUnfriend.name;
+      friendsList = friendsList.filter((x) => x.key !== pendingUnfriend.key);
+      saveFriends();
+      renderFriendsSidebar();
+      if (currentUser && authToken) syncAccountToCloud({ friends: friendsList });
+      closeUnfriendModal();
+      showToast(`Removed ${removedName} from friends.`);
     });
   }
 
@@ -1649,9 +1879,21 @@
 
   if (el.cancelSearchBtn) {
     el.cancelSearchBtn.addEventListener('click', () => {
+      clearAiOfferTimer();
       socket.emit('cancel_search');
       chatState = 'lobby';
       showScreen('lobby');
+    });
+  }
+  if (el.startAiChatBtn) {
+    el.startAiChatBtn.addEventListener('click', () => {
+      clearAiOfferTimer();
+      socket.emit('start_ai_chat');
+    });
+  }
+  if (el.switchToHumanBtn) {
+    el.switchToHumanBtn.addEventListener('click', () => {
+      beginMatchmaking();
     });
   }
   if (el.nextBtn) el.nextBtn.addEventListener('click', handleNextClick);
@@ -1710,6 +1952,7 @@
       if (activeReply) return clearReplyState();
       if (el.reportModal && !el.reportModal.classList.contains('hidden')) return el.reportModal.classList.add('hidden');
       if (el.friendsModal && !el.friendsModal.classList.contains('hidden')) return el.friendsModal.classList.add('hidden');
+      if (el.unfriendModal && !el.unfriendModal.classList.contains('hidden')) return closeUnfriendModal();
       if (el.authModal && !el.authModal.classList.contains('hidden')) return closeAuthModal();
       if (el.securityModal && !el.securityModal.classList.contains('hidden')) return closeSecurityModal();
       if (el.adminWarningModal && !el.adminWarningModal.classList.contains('hidden')) return hideAdminWarn();

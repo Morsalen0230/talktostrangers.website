@@ -4,9 +4,14 @@
   "description": "Free anonymous 1-on-1 global random text chat with free region and interest filters.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#6366f1",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
   "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "/favicon.svg",
       "sizes": "any",

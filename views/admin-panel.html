@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Admin Control — Talk to Strangers</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
-  <script>if(localStorage.getItem('tts_theme_mode')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+  <link rel="stylesheet" href="/styles.css?v=10" />
+  <script>if(localStorage.getItem('tts_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
   <style>
     .admin-wrap { min-height: 100dvh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 14px 48px; }
     .admin-card { width: 100%; max-width: 980px; background: var(--card-bg); border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-card); }
@@ -53,11 +53,11 @@
     .item-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.78rem; color: var(--text-muted); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--heading); font-weight: 600; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
-    .pill.open { background: rgba(239,68,68,0.18); color: #fca5a5; }
-    .pill.banned { background: rgba(239,68,68,0.3); color: #fecaca; }
-    .pill.dismissed { background: rgba(255,255,255,0.08); color: var(--text-muted); }
-    .pill.warned { background: rgba(37,99,235,0.22); color: #60a5fa; }
-    .pill.reason { background: rgba(217,119,6,0.2); color: #fbbf24; }
+    .pill.open { background: rgba(220,38,38,0.14); color: var(--danger); }
+    .pill.banned { background: rgba(220,38,38,0.22); color: var(--danger); }
+    .pill.dismissed { background: var(--border); color: var(--text-muted); }
+    .pill.warned { background: var(--accent-soft); color: var(--accent); }
+    .pill.reason { background: var(--warn-soft); color: var(--warn); }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .load-more-wrap { display: flex; justify-content: center; margin-top: 14px; }
@@ -70,7 +70,7 @@
     .poll-res-q { font-size: 0.88rem; font-weight: 700; color: var(--heading); }
     .poll-res-row { display: flex; flex-direction: column; gap: 4px; }
     .poll-res-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--heading); font-weight: 600; }
-    .poll-res-bar { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .poll-res-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
     .poll-res-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
 
     .chat-modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }

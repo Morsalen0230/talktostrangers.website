@@ -1,29 +1,41 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <script>if(location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search+location.hash);}</script>
-  <title>Talk to Strangers: Free 1-on-1 Anonymous Random Text Chat</title>
-  <meta name="description" content="Talk to strangers worldwide 1-on-1 for free. Instant anonymous random text chat with free region and interest filters—no login, no signup, zero chat logs." />
+  <title>Talk to Strangers Online Free — Text Chat, No Login</title>
+  <meta name="description" content="Talk to strangers online free with instant 1-on-1 random text chat. Chat with random people worldwide or by country—text only, no login, no signup, zero logs." />
+  <meta name="keywords" content="talk to strangers, talk to strangers online, talk to strangers online free, talk to strangers free, talk to strangers free no sign up, talk to strangers free no sign in, talk to strangers text, talk to strangers text chat, talk to strangers text only, talk to strangers text online free, talk to strangers website, talktostrangers.website, talk to strangers for free, talk to strangers chat, talkwithstranger, speak to strangers, talk for strangers, talk to random people, talk to random people text, chat with random people, chat to strangers, stranger chat, free random chat, random text chat, chat random text chat, random chat text only, random text chat with strangers, random text chat sites, random text chat online, anonymous chat, anonymous chats, anonymous chat online, anonymous chat text, anonymous chat with strangers, anonymous chat website, anonymous chat sites, talk to strangers usa uk india, free 1-on-1 text chat no login" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-  <meta name="theme-color" content="#070a13" id="metaThemeColor" />
+  <meta name="google-site-verification" content="C55e-T6aY2R_9arAKaP2WbBpPIk8gRch0RKG-H856Zc" />
+  <meta name="theme-color" content="#f3f6fb" id="metaThemeColor" />
   <link rel="canonical" href="https://talktostrangers.website/" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Talk to Strangers" />
   <meta property="og:url" content="https://talktostrangers.website/" />
-  <meta property="og:title" content="Talk to Strangers: Free 1-on-1 Anonymous Random Text Chat" />
-  <meta property="og:description" content="Talk to strangers worldwide 1-on-1 for free. Instant anonymous random text chat with free region and interest filters—no login, no signup, zero chat logs." />
+  <meta property="og:title" content="Talk to Strangers Online Free — Text Chat, No Login" />
+  <meta property="og:description" content="Talk to strangers online free with instant 1-on-1 random text chat. Chat with random people worldwide or by country—text only, no login, no signup, zero logs." />
+  <meta property="og:image" content="https://talktostrangers.website/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Talk to Strangers: Free 1-on-1 Anonymous Random Text Chat" />
-  <meta name="twitter:description" content="Talk to strangers worldwide 1-on-1 for free. Instant anonymous random text chat with free region and interest filters." />
+  <meta name="twitter:title" content="Talk to Strangers Online Free — Text Chat, No Login" />
+  <meta name="twitter:description" content="Talk to strangers online free with instant 1-on-1 random text chat. Text-only stranger chat with free region &amp; interest filters—no login." />
+  <meta name="twitter:image" content="https://talktostrangers.website/og-image.png" />
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -72,7 +84,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
 </head>
 <body data-default-region="worldwide">
@@ -177,6 +189,15 @@
       <line x1="4" y1="15" x2="20" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
       <line x1="10" y1="3" x2="8" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
       <line x1="16" y1="3" x2="14" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-verified" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"></circle>
+      <path d="M8.3 12.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-user-minus" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="8.5" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <line x1="23" y1="11" x2="17" y2="11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
     </symbol>
     <symbol id="ico-home" viewBox="0 0 24 24">
       <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -375,6 +396,8 @@
           <div class="peer-text">
             <div class="peer-title-row">
               <span id="chatStatusTitle">Ready when you are</span>
+              <span id="aiPartnerBadge" class="ai-badge-pill hidden">AI</span>
+              <svg id="partnerVerifiedIcon" class="verified-badge-svg hidden" viewBox="0 0 24 24" aria-label="Verified member"><use href="#ico-verified"></use></svg>
               <span class="status-mini-dot" id="statusDot"></span>
             </div>
             <div class="peer-sub">
@@ -553,21 +576,31 @@
           <a href="/uk"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-eu"></use></svg><span>UK &amp; Europe</span></a>
           <a href="/india"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-in"></use></svg><span>India &amp; Asia</span></a>
           <a href="/anonymous-chat"><svg class="reg-svg" aria-hidden="true"><use href="#ico-shield"></use></svg><span>Anonymous Chat</span></a>
+          <a href="/text-chat"><svg class="reg-svg" aria-hidden="true"><use href="#ico-chat-spark"></use></svg><span>Text-Only Chat</span></a>
+          <a href="/random-text-chat"><svg class="reg-svg" aria-hidden="true"><use href="#ico-globe"></use></svg><span>Random Text Chat</span></a>
         </nav>
 
         <section class="seo-card faq" aria-labelledby="faqHeading">
-          <h2 id="faqHeading">Frequently Asked Questions</h2>
+          <h2 id="faqHeading">Talk to Strangers Online Free — FAQ</h2>
           <details class="faq-item" open>
-            <summary>Is Talk to Strangers free with no login?</summary>
-            <p>Yes — 100% free with zero signup, no email, and no phone number required.</p>
+            <summary>How can I talk to strangers online free with no sign up?</summary>
+            <p>Just pick a region or optional topic and click Start chatting. Talk to Strangers (talktostrangers.website) connects you 1-on-1 with random people instantly—completely free, text-only, and with no login or email required.</p>
           </details>
           <details class="faq-item">
-            <summary>Are region and interest filters really free?</summary>
-            <p>Unlike other random chat sites that lock filters behind a paywall, choosing Worldwide, USA &amp; Canada, UK &amp; Europe, Asia, and adding interest tags is completely free here.</p>
+            <summary>Is this a text-only random chat without camera or download?</summary>
+            <p>Yes. Talk to Strangers is 100% browser-based random chat text only—no camera, no microphone, and no app download. Enjoy fast 1-on-1 conversations with free interest matching, replies, and emoji reactions.</p>
           </details>
           <details class="faq-item">
-            <summary>Are my messages stored?</summary>
-            <p>No. Every conversation is temporary and deleted immediately when either user disconnects.</p>
+            <summary>Are country, region, and interest filters really free?</summary>
+            <p>Yes—choosing Worldwide, USA &amp; Canada, UK &amp; Europe, or Asia and adding up to 5 interest tags is 100% free with zero paywalls or coins.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are my anonymous chats private and deleted on exit?</summary>
+            <p>Every conversation is ephemeral and wiped immediately when either person disconnects. We never ask for your phone number, email, or real name.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I add friends or save my contacts across devices?</summary>
+            <p>Yes. After 3 messages in any chat, you can send a friend request. You can stay 100% guest with a backup code, or optionally create a free username-only account to sync your friends list across devices.</p>
           </details>
         </section>
 
@@ -582,6 +615,14 @@
 
       <!-- CHAT VIEW -->
       <section id="chatView" class="chat-view hidden">
+        <div id="humanReadyBanner" class="human-ready-banner hidden" role="status">
+          <div class="hrb-left">
+            <span class="live-dot-sm"></span>
+            <span>A real stranger is online now!</span>
+          </div>
+          <button type="button" id="switchToHumanBtn" class="btn-switch-human">Switch</button>
+        </div>
+
         <div class="chat-scroll-area" id="chatBody">
           <div id="searchingState" class="searching-center">
             <div class="radar" aria-hidden="true">
@@ -590,6 +631,13 @@
             </div>
             <p class="searching-label">Matching you in <strong id="searchRegionLabel">Worldwide</strong>…</p>
             <button type="button" class="btn-cancel-pill" id="cancelSearchBtn">Cancel</button>
+            <div id="aiOfferBox" class="ai-offer-box hidden">
+              <p class="ai-offer-text">No human online right now — chat with <strong>AI Companion</strong> while you wait?</p>
+              <button type="button" id="startAiChatBtn" class="btn-ai-offer">
+                <span class="ai-badge-pill">AI</span>
+                <span>Chat with AI</span>
+              </button>
+            </div>
           </div>
           <div id="messagesList" class="messages-list hidden"></div>
           <div id="typingIndicator" class="typing-pill hidden">
@@ -678,12 +726,23 @@
     </div>
   </div>
 
-  <!-- FRIEND INVITE TOAST -->
-  <div id="friendInviteToast" class="friend-invite-toast hidden" role="alert">
-    <div class="fit-text" id="friendInviteText">Your friend wants to chat!</div>
-    <div class="fit-actions">
-      <button type="button" class="btn-fit-decline" id="declineFriendInviteBtn">Later</button>
-      <button type="button" class="btn-fit-accept" id="acceptFriendInviteBtn">Join</button>
+  <!-- MULTI-FRIEND INVITE QUEUE STACK -->
+  <div id="friendInviteStack" class="friend-invite-stack hidden" role="region" aria-label="Friend chat invites"></div>
+
+  <!-- UNFRIEND CONFIRMATION MODAL -->
+  <div id="unfriendModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="unfriendTitle">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-head">
+        <h2 id="unfriendTitle" class="modal-title-flex"><svg class="title-ico warn-ico" aria-hidden="true"><use href="#ico-user-minus"></use></svg><span>Remove friend?</span></h2>
+        <button type="button" class="modal-close-btn" id="closeUnfriendBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-sub" style="margin-bottom:0;">Are you sure you want to remove <strong id="unfriendTargetName" style="color:var(--heading);">Friend</strong> from your friends list?</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel-pill" id="cancelUnfriendBtn">Cancel</button>
+        <button type="button" class="btn-danger-pill" id="confirmUnfriendBtn">Remove friend</button>
+      </div>
     </div>
   </div>
 
@@ -825,6 +884,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>
