@@ -84,7 +84,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=12" />
+  <link rel="stylesheet" href="/styles.css?v=13" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
 </head>
 <body data-default-region="worldwide">
@@ -367,6 +367,15 @@
         <span>New chat</span>
       </button>
 
+      <div class="side-section side-friends">
+        <div class="side-label">
+          <span class="side-label-left">Friends <span class="count-chip" id="friendsCountText">0</span></span>
+          <button type="button" id="openBackupBtn" class="btn-inline-backup">Backup code</button>
+        </div>
+        <div id="friendsListWrap" class="friends-list-wrap"></div>
+        <div id="friendsEmptyState" class="friends-empty">Send 3+ messages in any chat, then tap <svg class="inline-ico" aria-hidden="true"><use href="#ico-user-plus"></use></svg> to add a friend.</div>
+      </div>
+
       <div class="side-section">
         <div class="side-label"><span>Region</span><span class="free-tag">FREE</span></div>
         <div class="region-list" role="radiogroup" aria-label="Match Region">
@@ -391,15 +400,6 @@
           <button type="button" class="chip" data-tag="nightowl">#nightowl</button>
           <button type="button" class="chip" data-tag="travel">#travel</button>
         </div>
-      </div>
-
-      <div class="side-section side-friends">
-        <div class="side-label">
-          <span class="side-label-left">Friends <span class="count-chip" id="friendsCountText">0</span></span>
-          <button type="button" id="openBackupBtn" class="btn-inline-backup">Backup code</button>
-        </div>
-        <div id="friendsListWrap" class="friends-list-wrap"></div>
-        <div id="friendsEmptyState" class="friends-empty">Send 3+ messages in any chat, then tap <svg class="inline-ico" aria-hidden="true"><use href="#ico-user-plus"></use></svg> to add a friend.</div>
       </div>
 
       <div class="side-footer">
@@ -469,7 +469,7 @@
             </div>
             <div class="peer-sub">
               <span class="live-dot-sm"></span>
-              <strong id="chatOnlineCount">—</strong>
+              <strong id="chatOnlineCount">8,420</strong>
               <span>online</span>
               <span id="chatRegionBadge" class="region-tag-sub"></span>
             </div>
@@ -542,9 +542,10 @@
         <div class="lobby-hero">
           <div class="online-chip">
             <span class="live-dot"></span>
-            <strong id="onlineCount">—</strong>
+            <strong id="onlineCount">8,420</strong>
             <span>people online worldwide</span>
           </div>
+          <script>(function(){try{var c=sessionStorage.getItem('tts_last_online');if(c){var a=document.getElementById('onlineCount'),b=document.getElementById('chatOnlineCount');if(a)a.textContent=c;if(b)b.textContent=c;}}catch(e){}})();</script>
 
           <h1 class="hero-title" id="heroTitle">Talk to strangers, instantly and anonymously.</h1>
           <p class="hero-sub" id="heroSub">1-on-1 text chat with free region &amp; interest matching. Zero signup.</p>
@@ -966,6 +967,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=12"></script>
+  <script src="/app.js?v=13"></script>
 </body>
 </html>

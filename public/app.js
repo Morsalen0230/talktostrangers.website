@@ -268,6 +268,10 @@
   }
 
   function toggleSidebar() {
+    if (window.innerWidth > 860) {
+      closeSidebar();
+      return;
+    }
     if (!el.sidebar || !el.sidebarBackdrop) return;
     const isOpen = el.sidebar.classList.toggle('open');
     el.sidebarBackdrop.classList.toggle('hidden', !isOpen);
@@ -1295,10 +1299,11 @@
   });
   socket.on('disconnect', () => { if (chatState === 'connected' || chatState === 'reconnecting') enterReconnectingState(); });
   socket.on('stats', (d) => {
-    if (d && typeof d.online === 'number') {
+    if (d && typeof d.online === 'number' && d.online > 0) {
       const txt = d.online.toLocaleString();
       if (el.onlineCount) el.onlineCount.textContent = txt;
       if (el.chatOnlineCount) el.chatOnlineCount.textContent = txt;
+      try { sessionStorage.setItem('tts_last_online', txt); } catch {}
     }
   });
   function appendRoomIntroCard(sharedInterests = []) {
@@ -2041,6 +2046,7 @@
   }
 
   function syncChatViewport() {
+    if (window.innerWidth > 860) closeSidebar();
     const vv = window.visualViewport;
     document.documentElement.style.setProperty('--chat-vh', (vv ? Math.round(vv.height) : window.innerHeight) + 'px');
     document.documentElement.style.setProperty('--chat-top', (vv ? Math.max(0, Math.round(vv.offsetTop)) : 0) + 'px');
