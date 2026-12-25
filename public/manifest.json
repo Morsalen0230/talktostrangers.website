@@ -1,0 +1,16 @@
+{
+  "name": "Talk to Strangers",
+  "short_name": "TalkStrangers",
+  "description": "Free anonymous 1-on-1 global random text chat with free region and interest filters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

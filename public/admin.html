@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Login — Talk to Strangers</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=1" />
+  <style>
+    .pin-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .pin-card { width: 100%; max-width: 380px; background: var(--card-bg); border: 1px solid var(--border-strong); border-radius: 22px; padding: 28px 24px; box-shadow: var(--shadow-card); text-align: center; }
+    .pin-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.18rem; font-weight: 700; color: var(--heading); margin-top: 12px; }
+    .pin-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+    .pin-form { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .pin-input { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--heading); text-align: center; font-size: 1.05rem; letter-spacing: 0.14em; outline: none; padding: 0 14px; }
+    .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .pin-err { color: #f87171; font-size: 0.8rem; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <main class="pin-wrap" id="pinRoot">
+    <section class="pin-card">
+      <svg viewBox="0 0 64 42" width="52" height="34" aria-hidden="true">
+        <circle cx="23" cy="21" r="14" fill="#6366f1" />
+        <circle cx="39" cy="21" r="14" fill="#06b6d4" stroke="var(--card-bg)" stroke-width="3" />
+      </svg>
+      <h1 class="pin-title">Talk to Strangers · Admin</h1>
+      <p class="pin-sub">Enter your admin PIN to open live moderation</p>
+      <form class="pin-form" id="pinForm" autocomplete="off">
+        <input type="password" id="pinInput" class="pin-input" maxlength="32" placeholder="••••••••" required />
+        <div class="pin-err" id="pinErr"></div>
+        <button type="submit" class="btn-primary-pill btn-full" id="pinSubmit">Unlock Panel</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.getElementById('pinForm');
+      const input = document.getElementById('pinInput');
+      const err = document.getElementById('pinErr');
+      const submitBtn = document.getElementById('pinSubmit');
+      const saved = sessionStorage.getItem('tts_admin_pin') || '';
+
+      async function tryLoadPanel(pin) {
+        err.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Checking...';
+        try {
+          const r = await fetch('/api/admin/panel', {
+            headers: { 'x-admin-pin': pin },
+            cache: 'no-store'
+          });
+          if (!r.ok) {
+            sessionStorage.removeItem('tts_admin_pin');
+            err.textContent = r.status === 401 ? 'Incorrect PIN.' : `Error (${r.status})`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Unlock Panel';
+            return;
+          }
+          sessionStorage.setItem('tts_admin_pin', pin);
+          const html = await r.text();
+          document.open();
+          document.write(html);
+          document.close();
+        } catch {
+          err.textContent = 'Network error. Please retry.';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Unlock Panel';
+        }
+      }
+
+      if (saved) tryLoadPanel(saved);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = input.value.trim();
+        if (!pin) return;
+        tryLoadPanel(pin);
+      });
+    })();
+  </script>
+</body>
+</html>

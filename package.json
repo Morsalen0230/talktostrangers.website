@@ -1,0 +1,13 @@
+{
+  "name": "talktostrangers-website",
+  "version": "1.0.0",
+  "description": "Talk to Strangers — Free anonymous 1-on-1 global random text chat with free region and interest filters",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
