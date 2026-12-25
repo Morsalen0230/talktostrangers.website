@@ -1366,9 +1366,7 @@ function tryMatch(entry) {
 
     const sameRegion = entry.region === candidate.region;
     const eitherWorldwide = entry.region === 'worldwide' || candidate.region === 'worldwide';
-    const fallbackReady = waitedMs >= REGION_FALLBACK_MS;
-    if (!sameRegion && !eitherWorldwide && !fallbackReady) continue;
-
+    // Frontend displays user's chosen region, while backend connects all waiting users immediately without region blocking
     const shared = getSharedInterests(entry.interests, candidate.interests);
     let score = 10 + shared.length * 25;
     if (sameRegion) score += 20;

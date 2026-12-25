@@ -469,8 +469,68 @@ a { color: var(--accent); }
 }
 .region-links a:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
 
-/* Standalone Legal Pages & FAQ */
-.landing-stage { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 72px 16px 40px; }
+/* Standalone Legal & Editorial Pages (Indexed & AdSense Ready) */
+.landing-stage { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px; }
+.doc-topbar {
+  width: 100%; max-width: 860px; margin-bottom: 20px;
+  padding: 12px 18px; border-radius: 16px;
+  background: var(--card-bg); border: 1px solid var(--border); box-shadow: var(--shadow-pill);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.doc-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--heading);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem;
+}
+.doc-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 600; }
+.doc-nav a { color: var(--text-muted); text-decoration: none; }
+.doc-nav a:hover, .doc-nav a.active { color: var(--accent); }
+.doc-nav .doc-cta {
+  padding: 7px 14px; border-radius: 999px; background: var(--accent); color: #ffffff !important;
+  font-size: 0.8rem; font-weight: 700;
+}
+.doc-nav .doc-cta:hover { background: var(--accent-hover); }
+.doc-article {
+  width: 100%; max-width: 860px; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 22px; padding: 30px 32px; box-shadow: var(--shadow-card); line-height: 1.72;
+}
+.doc-kicker {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.doc-article h1 {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.65rem, 3.4vw, 2.15rem);
+  color: var(--heading); line-height: 1.2; letter-spacing: -0.025em; margin-bottom: 8px;
+}
+.doc-updated { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.doc-article h2 {
+  font-family: 'Space Grotesk', sans-serif; font-size: 1.18rem; color: var(--heading);
+  margin: 24px 0 8px; letter-spacing: -0.015em;
+}
+.doc-article h3 { font-size: 0.98rem; color: var(--heading); margin: 16px 0 6px; }
+.doc-article p { color: var(--text); font-size: 0.93rem; margin-bottom: 12px; }
+.doc-article ul, .doc-article ol { color: var(--text); font-size: 0.92rem; padding-left: 22px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 7px; }
+.doc-callout {
+  margin: 16px 0; padding: 14px 16px; border-radius: 14px;
+  background: var(--surface-soft); border: 1px solid var(--border); font-size: 0.88rem; color: var(--text);
+}
+.doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+.doc-box { padding: 15px 16px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); }
+.doc-box h3 { margin: 0 0 5px; font-size: 0.93rem; color: var(--heading); }
+.doc-box p { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; }
+.doc-footer {
+  width: 100%; max-width: 860px; margin-top: 18px; padding: 14px 8px 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  font-size: 0.8rem; color: var(--text-muted);
+}
+.doc-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.doc-footer-links a { color: var(--text-muted); text-decoration: none; }
+.doc-footer-links a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .doc-article { padding: 22px 18px; }
+  .doc-grid { grid-template-columns: 1fr; }
+}
 .seo-faq-wrap { width: 100%; max-width: 860px; margin-top: 24px; }
 .seo-card { width: 100%; max-width: 860px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; padding: 22px 24px; box-shadow: var(--shadow-card); }
 .seo-card h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: var(--heading); margin-bottom: 10px; }
