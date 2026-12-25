@@ -93,6 +93,7 @@
     livePairTicker: $('livePairTicker'),
 
     statusDot: $('statusDot'),
+    peerAvatarOrb: $('peerAvatarOrb'),
     chatStatusTitle: $('chatStatusTitle'),
     aiPartnerBadge: $('aiPartnerBadge'),
     partnerVerifiedIcon: $('partnerVerifiedIcon'),
@@ -165,6 +166,7 @@
     ackAdminWarnBtn: $('ackAdminWarnBtn'),
 
     guestAccountCard: $('guestAccountCard'),
+    guestAvatarCircle: $('guestAvatarCircle'),
     userAccountCard: $('userAccountCard'),
     openAuthModalBtn: $('openAuthModalBtn'),
     userAvatarCircle: $('userAvatarCircle'),
@@ -180,6 +182,7 @@
     topbarUserChip: $('topbarUserChip'),
     topbarUserInitial: $('topbarUserInitial'),
     topbarUserName: $('topbarUserName'),
+    avatarPickBtns: document.querySelectorAll('.avatar-pick-btn'),
 
     authModal: $('authModal'),
     authModalTitle: $('authModalTitle'),
@@ -191,6 +194,7 @@
     authUsernameInput: $('authUsernameInput'),
     authDisplayNameGroup: $('authDisplayNameGroup'),
     authDisplayNameInput: $('authDisplayNameInput'),
+    authAvatarGroup: $('authAvatarGroup'),
     authPasswordInput: $('authPasswordInput'),
     forgotPasswordBtn: $('forgotPasswordBtn'),
     authErrorMsg: $('authErrorMsg'),
@@ -303,7 +307,25 @@
     if (el.menuBlock) el.menuBlock.classList.toggle('hidden', !showHumanMod);
   }
 
+  function pickDefaultAvatar(seed = '') {
+    const s = String(seed || 'guest');
+    let sum = 0;
+    for (let i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+    return sum % 2 === 0 ? 'boy' : 'girl';
+  }
+
+  function avatarSvgMarkup(kind) {
+    const sym = kind === 'ai' ? 'ico-avatar-ai' : kind === 'girl' ? 'ico-avatar-girl' : 'ico-avatar-boy';
+    return `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#${sym}"></use></svg>`;
+  }
+
   function updateDynamicStatusText() {
+    if (el.peerAvatarOrb) {
+      const peerKind = isAiChat
+        ? 'ai'
+        : (partnerProfile && partnerProfile.avatar) || pickDefaultAvatar(currentRoomId || selectedRegion);
+      el.peerAvatarOrb.innerHTML = avatarSvgMarkup(peerKind);
+    }
     if (el.chatRegionBadge) {
       el.chatRegionBadge.textContent = isAiChat
         ? '· AI Companion'
@@ -805,6 +827,32 @@
   }
   let myClientKey = localStorage.getItem('tts_backup_code');
   if (!myClientKey) { myClientKey = genCode(); localStorage.setItem('tts_backup_code', myClientKey); }
+  let myAvatar = localStorage.getItem('tts_avatar');
+  if (myAvatar !== 'boy' && myAvatar !== 'girl') {
+    myAvatar = pickDefaultAvatar(myClientKey);
+    localStorage.setItem('tts_avatar', myAvatar);
+  }
+
+  function syncAvatarUI() {
+    const svg = avatarSvgMarkup(myAvatar);
+    if (el.guestAvatarCircle) el.guestAvatarCircle.innerHTML = svg;
+    if (el.userAvatarCircle) el.userAvatarCircle.innerHTML = svg;
+    if (el.topbarUserInitial) el.topbarUserInitial.innerHTML = svg;
+    el.avatarPickBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-avatar-pick') === myAvatar;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', String(active));
+    });
+  }
+
+  function setMyAvatar(kind, syncCloud = true) {
+    myAvatar = kind === 'girl' ? 'girl' : 'boy';
+    localStorage.setItem('tts_avatar', myAvatar);
+    if (currentUser) currentUser.avatar = myAvatar;
+    syncAvatarUI();
+    if (socket.connected) socket.emit('set_avatar', { avatar: myAvatar });
+    if (syncCloud && currentUser && authToken) syncAccountToCloud({ avatar: myAvatar });
+  }
   let friendsList = [];
   try { friendsList = JSON.parse(localStorage.getItem('tts_friends') || '[]'); if (!Array.isArray(friendsList)) friendsList = []; } catch { friendsList = []; }
   let friendOnlineSet = new Set();
@@ -846,7 +894,7 @@
       left.className = 'fit-left';
       const av = document.createElement('span');
       av.className = 'fit-avatar';
-      av.textContent = (inv.name || 'F').trim().charAt(0).toUpperCase() || 'F';
+      av.innerHTML = avatarSvgMarkup(inv.avatar || pickDefaultAvatar(inv.fromKey));
       const meta = document.createElement('div');
       meta.className = 'fit-meta';
       const title = document.createElement('div');
@@ -930,9 +978,17 @@
       item.className = 'friend-item';
       const info = document.createElement('div');
       info.className = 'friend-item-info';
+      const avWrap = document.createElement('span');
+      avWrap.className = 'friend-avatar-wrap';
+      const avSvg = document.createElement('span');
+      avSvg.className = 'friend-avatar-svg svg-avatar';
+      avSvg.innerHTML = avatarSvgMarkup(f.avatar || pickDefaultAvatar(f.key));
       const dot = document.createElement('span');
       dot.className = `friend-status-dot ${online ? 'online' : ''}`;
+      avWrap.appendChild(avSvg);
+      avWrap.appendChild(dot);
       const txt = document.createElement('div');
+      txt.style.minWidth = '0';
       const nm = document.createElement('div');
       nm.className = 'friend-name';
       nm.title = 'Click to rename';
@@ -969,7 +1025,7 @@
       meta.className = 'friend-meta';
       meta.textContent = `${online ? 'Online' : 'Offline'}${f.country ? ' · ' + f.country : ''}`;
       txt.appendChild(nm); txt.appendChild(meta);
-      info.appendChild(dot); info.appendChild(txt);
+      info.appendChild(avWrap); info.appendChild(txt);
 
       const btns = document.createElement('div');
       btns.className = 'friend-item-btns';
@@ -1040,6 +1096,7 @@
       el.authTabRegister.setAttribute('aria-selected', String(isReg));
     }
     if (el.authDisplayNameGroup) el.authDisplayNameGroup.classList.toggle('hidden', !isReg);
+    if (el.authAvatarGroup) el.authAvatarGroup.classList.toggle('hidden', !isReg);
     if (el.forgotPasswordBtn) el.forgotPasswordBtn.classList.toggle('hidden', isReg);
     if (el.authPasswordInput) el.authPasswordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
     if (el.authSubmitBtn) el.authSubmitBtn.textContent = isReg ? 'Create free account' : 'Log in';
@@ -1095,22 +1152,23 @@
     if (el.userAccountCard) el.userAccountCard.classList.toggle('hidden', !loggedIn);
     if (el.topbarSignInBtn) el.topbarSignInBtn.classList.toggle('hidden', loggedIn);
     if (el.topbarUserChip) el.topbarUserChip.classList.toggle('hidden', !loggedIn);
-    if (el.openBackupBtn) el.openBackupBtn.textContent = loggedIn ? 'Recovery & password' : 'Backup code';
+    if (el.openBackupBtn) el.openBackupBtn.classList.toggle('hidden', loggedIn);
     if (el.menuFriendsLabel) el.menuFriendsLabel.textContent = loggedIn ? 'Recovery & password' : 'Backup code';
 
     if (loggedIn) {
+      if (currentUser.avatar === 'boy' || currentUser.avatar === 'girl') {
+        myAvatar = currentUser.avatar;
+        localStorage.setItem('tts_avatar', myAvatar);
+      }
       const display = currentUser.displayName || currentUser.username || 'Member';
-      const initial = display.trim().charAt(0).toUpperCase() || 'M';
-      const color = currentUser.avatarColor || '#2563eb';
-      if (el.userAvatarCircle) { el.userAvatarCircle.textContent = initial; el.userAvatarCircle.style.background = color; }
       if (el.userDisplayNameText) el.userDisplayNameText.textContent = display;
-      if (el.userHandleText) el.userHandleText.textContent = `@${currentUser.username} · Verified`;
+      if (el.userHandleText) el.userHandleText.textContent = `@${currentUser.username}`;
       if (el.showBadgeToggle) el.showBadgeToggle.checked = currentUser.showBadgeInChat !== false;
-      if (el.topbarUserInitial) { el.topbarUserInitial.textContent = initial; el.topbarUserInitial.style.background = color; }
       if (el.topbarUserName) el.topbarUserName.textContent = display;
     } else if (el.editNicknameRow) {
       el.editNicknameRow.classList.add('hidden');
     }
+    syncAvatarUI();
   }
 
   async function syncAccountToCloud(patch = {}) {
@@ -1140,6 +1198,10 @@
     authToken = token;
     localStorage.setItem('tts_auth_token', authToken);
     currentUser = user;
+    if (user.avatar === 'boy' || user.avatar === 'girl') {
+      myAvatar = user.avatar;
+      localStorage.setItem('tts_avatar', myAvatar);
+    }
     myClientKey = user.clientKey;
     localStorage.setItem('tts_backup_code', myClientKey);
     friendsList = Array.isArray(user.friends) ? user.friends : [];
@@ -1147,7 +1209,7 @@
     renderAccountUI();
     renderFriendsSidebar();
     if (socket.connected) {
-      socket.emit('register_client', { clientKey: myClientKey, authToken });
+      socket.emit('register_client', { clientKey: myClientKey, authToken, avatar: myAvatar });
       if (friendsList.length) socket.emit('check_friends_online', { keys: friendsList.map((f) => f.key) });
     }
   }
@@ -1226,7 +1288,7 @@
 
   // Socket events
   socket.on('connect', () => {
-    socket.emit('register_client', { clientKey: myClientKey, authToken: authToken || undefined });
+    socket.emit('register_client', { clientKey: myClientKey, authToken: authToken || undefined, avatar: myAvatar });
     if (friendsList.length) socket.emit('check_friends_online', { keys: friendsList.map((f) => f.key) });
     if (chatState === 'reconnecting' && currentRoomId) socket.emit('resume_room', { roomId: currentRoomId });
     else if (chatState === 'searching') socket.emit('find_stranger', { region: selectedRegion, interests });
@@ -1243,6 +1305,11 @@
     if (!el.messagesList) return;
     const card = document.createElement('div');
     card.className = 'room-intro-card';
+
+    const av = document.createElement('div');
+    av.className = 'ric-avatar svg-avatar';
+    av.innerHTML = avatarSvgMarkup((partnerProfile && partnerProfile.avatar) || pickDefaultAvatar(currentRoomId || 'peer'));
+    card.appendChild(av);
 
     const badge = document.createElement('div');
     badge.className = 'ric-badge';
@@ -1456,7 +1523,8 @@
     if (d.friendKey && !friendsList.some((f) => f.key === d.friendKey)) {
       const friendName =
         (partnerProfile && partnerProfile.displayName) || `Friend #${friendsList.length + 1}`;
-      friendsList.unshift({ key: d.friendKey, name: friendName, country: d.friendCountry || '', addedAt: Date.now() });
+      const friendAvatar = d.friendAvatar || (partnerProfile && partnerProfile.avatar) || pickDefaultAvatar(d.friendKey);
+      friendsList.unshift({ key: d.friendKey, name: friendName, country: d.friendCountry || '', avatar: friendAvatar, addedAt: Date.now() });
       saveFriends();
       renderFriendsSidebar();
       if (currentUser && authToken) syncAccountToCloud({ friends: friendsList });
@@ -1485,8 +1553,9 @@
     const match = friendsList.find((f) => f.key === d.fromKey);
     const name = (match && match.name) || d.fromName || 'Your friend';
     const country = d.fromCountry || (match && match.country) || '';
+    const avatar = d.fromAvatar || (match && match.avatar) || pickDefaultAvatar(d.fromKey);
     pendingInvites = pendingInvites.filter((x) => x.fromKey !== d.fromKey);
-    pendingInvites.unshift({ fromKey: d.fromKey, name, country, ts: Date.now() });
+    pendingInvites.unshift({ fromKey: d.fromKey, name, country, avatar, ts: Date.now() });
     if (pendingInvites.length > 5) pendingInvites.length = 5;
     renderInviteStack();
     playTone(680, 0.09);
@@ -1536,6 +1605,9 @@
 
   if (el.openBackupBtn) el.openBackupBtn.addEventListener('click', openBackupModal);
   if (el.menuFriends) el.menuFriends.addEventListener('click', openBackupModal);
+  el.avatarPickBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setMyAvatar(btn.getAttribute('data-avatar-pick')));
+  });
 
   // Auth UI Bindings
   if (el.openAuthModalBtn) el.openAuthModalBtn.addEventListener('click', () => openAuthModal('login'));
@@ -1566,7 +1638,7 @@
         const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
         const body =
           authMode === 'register'
-            ? { username, password, displayName, clientKey: myClientKey, friends: friendsList }
+            ? { username, password, displayName, avatar: myAvatar, clientKey: myClientKey, friends: friendsList }
             : { username, password, guestFriends: friendsList };
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -1749,7 +1821,7 @@
       saveFriends();
       renderAccountUI();
       renderFriendsSidebar();
-      if (socket.connected) socket.emit('register_client', { clientKey: myClientKey });
+      if (socket.connected) socket.emit('register_client', { clientKey: myClientKey, avatar: myAvatar });
     });
   }
   if (el.closeFriendsBtn) el.closeFriendsBtn.addEventListener('click', () => { if (el.friendsModal) el.friendsModal.classList.add('hidden'); });
@@ -1774,7 +1846,7 @@
       localStorage.setItem('tts_backup_code', myClientKey);
       el.restoreCodeInput.value = '';
       if (el.myBackupCode) el.myBackupCode.textContent = myClientKey;
-      socket.emit('register_client', { clientKey: myClientKey });
+      socket.emit('register_client', { clientKey: myClientKey, avatar: myAvatar });
       showToast('Backup identity restored!');
     };
     el.useBackupCodeBtn.addEventListener('click', applyRestoreCode);

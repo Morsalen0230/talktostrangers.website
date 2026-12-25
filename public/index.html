@@ -84,7 +84,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
 </head>
 <body data-default-region="worldwide">
@@ -234,6 +234,58 @@
       <line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
       <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></line>
     </symbol>
+    <symbol id="ico-edit" viewBox="0 0 24 24">
+      <path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-logout" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <polyline points="16 17 21 12 16 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-brand-mark" viewBox="0 0 36 36">
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="#2563eb"></rect>
+      <path d="M10.2 10.8h11.2a3.2 3.2 0 0 1 3.2 3.2v5.4a3.2 3.2 0 0 1-3.2 3.2h-5.3l-3.9 2.9v-2.9h-2a3.2 3.2 0 0 1-3.2-3.2V14a3.2 3.2 0 0 1 3.2-3.2z" fill="#ffffff"></path>
+      <circle cx="13.2" cy="16.7" r="1.2" fill="#2563eb"></circle>
+      <circle cx="16.4" cy="16.7" r="1.2" fill="#2563eb"></circle>
+      <circle cx="19.6" cy="16.7" r="1.2" fill="#2563eb"></circle>
+      <path d="M26.2 15.2h.8a2.3 2.3 0 0 1 2.3 2.3v4.7a2.3 2.3 0 0 1-2.3 2.3h-1.3v2.1l-2.6-2.1h-3.1a2.3 2.3 0 0 1-2.1-1.5h4.7a4.3 4.3 0 0 0 3.6-4.2v-3.6z" fill="#93c5fd"></path>
+    </symbol>
+    <symbol id="ico-avatar-boy" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="#dbeafe"></circle>
+      <path d="M7.5 34.3C9.3 29.3 14.1 26.8 20 26.8s10.7 2.5 12.5 7.5A19 19 0 0 1 7.5 34.3z" fill="#2563eb"></path>
+      <path d="M16.5 27.1L20 31.4l3.5-4.3z" fill="#eff6ff"></path>
+      <rect x="17.5" y="22.4" width="5" height="5.8" rx="2.3" fill="#f4c29f"></rect>
+      <circle cx="13.1" cy="17.3" r="1.6" fill="#eab38f"></circle>
+      <circle cx="26.9" cy="17.3" r="1.6" fill="#eab38f"></circle>
+      <rect x="13.3" y="9.8" width="13.4" height="14.8" rx="6.7" fill="#fbd1b0"></rect>
+      <circle cx="17.5" cy="17.1" r="1.05" fill="#1e293b"></circle>
+      <circle cx="22.5" cy="17.1" r="1.05" fill="#1e293b"></circle>
+      <path d="M18.2 20.3c1 .95 2.6.95 3.6 0" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"></path>
+      <path d="M12.8 16.3c0-5.3 3.2-8.3 7.5-8.3 4.2 0 7 2.4 7 7.4-.9-2.1-2.7-3.3-5.4-3.3-3.1 0-5.6 1-7.4 2.8-.4.5-.7.9-.7 1.4z" fill="#1e293b"></path>
+      <circle cx="20" cy="20" r="19" fill="none" stroke="#93c5fd" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="ico-avatar-girl" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="#fce7f3"></circle>
+      <path d="M10.5 17.2C10.5 10.3 14.5 7.4 20 7.4s9.5 2.9 9.5 9.8l1 11.4c.1 1.5-1 2.7-2.5 2.7H12c-1.5 0-2.6-1.2-2.5-2.7l1-11.4z" fill="#3b1d2e"></path>
+      <path d="M7.5 34.3C9.4 29.4 14.2 27 20 27s10.6 2.4 12.5 7.3A19 19 0 0 1 7.5 34.3z" fill="#db2777"></path>
+      <path d="M16.2 27.3c1.1 1.9 2.4 2.8 3.8 2.8s2.7-.9 3.8-2.8z" fill="#fdf2f8"></path>
+      <rect x="17.6" y="22.4" width="4.8" height="5.8" rx="2.2" fill="#f4c29f"></rect>
+      <rect x="13.6" y="10.1" width="12.8" height="14.5" rx="6.4" fill="#fbd1b0"></rect>
+      <circle cx="17.6" cy="17.3" r="1.05" fill="#1e293b"></circle>
+      <circle cx="22.4" cy="17.3" r="1.05" fill="#1e293b"></circle>
+      <circle cx="15.9" cy="19" r="1.05" fill="#f472b6" fill-opacity="0.38"></circle>
+      <circle cx="24.1" cy="19" r="1.05" fill="#f472b6" fill-opacity="0.38"></circle>
+      <path d="M18.3 20.4c.95.9 2.45.9 3.4 0" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"></path>
+      <path d="M12.7 16.9c.3-5.4 3.5-8.9 7.3-8.9s7 3.5 7.3 8.9c-1.8-3-4.2-4.6-7.3-4-3.1-.6-5.5 1-7.3 4z" fill="#3b1d2e"></path>
+      <circle cx="20" cy="20" r="19" fill="none" stroke="#f9a8d4" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="ico-avatar-ai" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="#e0e7ff"></circle>
+      <path d="M20 9.5l2.7 6.8 6.8 2.7-6.8 2.7-2.7 6.8-2.7-6.8-6.8-2.7 6.8-2.7z" fill="#2563eb"></path>
+      <circle cx="28.2" cy="11.8" r="1.7" fill="#6366f1"></circle>
+      <circle cx="20" cy="20" r="19" fill="none" stroke="#a5b4fc" stroke-width="1.2"></circle>
+    </symbol>
   </svg>
   <!-- Animated Aurora Mesh Background -->
   <div class="aurora-bg" aria-hidden="true">
@@ -252,67 +304,95 @@
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar" aria-label="Chat Controls">
       <div class="brand-row">
-        <span class="brand-orb-wrap" aria-hidden="true">
-          <span class="brand-orb-ring"></span>
-          <span class="brand-orb-core"></span>
-        </span>
+        <svg class="brand-mark-svg" viewBox="0 0 36 36" aria-hidden="true"><use href="#ico-brand-mark"></use></svg>
         <span class="brand-name">Talk to Strangers</span>
       </div>
 
-      <!-- Optional Account Card (Guest stays 100% open) -->
+      <!-- Optional Account Card (Guest stays 100% open with default Boy/Girl SVG avatar) -->
       <div class="account-card" id="guestAccountCard">
-        <div class="side-label">Guest Mode <span class="optional-tag">OPTIONAL</span></div>
-        <p class="acct-hint">Sign in to sync friends &amp; nickname across devices.</p>
-        <button type="button" id="openAuthModalBtn" class="btn-acct-cta">
-          <svg class="btn-ico" aria-hidden="true"><use href="#ico-user"></use></svg>
-          <span>Sign in / Sign up</span>
-        </button>
+        <div class="acct-user-top">
+          <span class="acct-avatar svg-avatar" id="guestAvatarCircle" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><use href="#ico-avatar-boy"></use></svg>
+          </span>
+          <div class="acct-meta">
+            <div class="acct-display">Guest</div>
+            <div class="acct-handle muted">Optional sync</div>
+          </div>
+          <button type="button" id="openAuthModalBtn" class="btn-acct-cta-sm">Sign in</button>
+        </div>
+        <div class="avatar-switch-row" role="radiogroup" aria-label="Choose profile avatar">
+          <button type="button" class="avatar-pick-btn active" data-avatar-pick="boy">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-boy"></use></svg>
+            <span>Boy</span>
+          </button>
+          <button type="button" class="avatar-pick-btn" data-avatar-pick="girl">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-girl"></use></svg>
+            <span>Girl</span>
+          </button>
+        </div>
       </div>
 
       <div class="account-card hidden" id="userAccountCard">
         <div class="acct-user-top">
-          <span class="acct-avatar" id="userAvatarCircle">A</span>
+          <span class="acct-avatar svg-avatar" id="userAvatarCircle" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><use href="#ico-avatar-boy"></use></svg>
+          </span>
           <div class="acct-meta">
-            <div class="acct-display" id="userDisplayNameText">Member</div>
-            <div class="acct-handle" id="userHandleText">@member · Verified</div>
+            <div class="acct-name-line">
+              <span class="acct-display" id="userDisplayNameText">Member</span>
+              <svg class="acct-verified-ico" viewBox="0 0 24 24" aria-label="Verified"><use href="#ico-verified"></use></svg>
+            </div>
+            <div class="acct-handle" id="userHandleText">@member</div>
           </div>
           <div class="acct-actions-mini">
-            <button type="button" id="editProfileBtn" class="btn-acct-mini" title="Edit nickname">Edit</button>
-            <button type="button" id="logoutBtn" class="btn-acct-mini danger" title="Log out">Out</button>
+            <button type="button" id="editProfileBtn" class="btn-acct-ico" title="Edit nickname" aria-label="Edit nickname">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-edit"></use></svg>
+            </button>
+            <button type="button" id="openSecurityBtn" class="btn-acct-ico" title="Recovery code &amp; password" aria-label="Recovery code and password">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-key"></use></svg>
+            </button>
+            <button type="button" id="logoutBtn" class="btn-acct-ico danger" title="Sign out" aria-label="Sign out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-logout"></use></svg>
+            </button>
           </div>
         </div>
         <div class="acct-edit-row hidden" id="editNicknameRow">
           <input type="text" id="editNicknameInput" maxlength="24" placeholder="Display nickname" autocomplete="off" />
           <button type="button" id="saveNicknameBtn" class="btn-acct-save">Save</button>
         </div>
-        <button type="button" id="openSecurityBtn" class="btn-acct-security">
-          <svg class="btn-ico" aria-hidden="true"><use href="#ico-key"></use></svg>
-          <span>Recovery code &amp; password</span>
-        </button>
+        <div class="avatar-switch-row" role="radiogroup" aria-label="Choose profile avatar">
+          <button type="button" class="avatar-pick-btn active" data-avatar-pick="boy">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-boy"></use></svg>
+            <span>Boy</span>
+          </button>
+          <button type="button" class="avatar-pick-btn" data-avatar-pick="girl">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-girl"></use></svg>
+            <span>Girl</span>
+          </button>
+        </div>
         <label class="acct-toggle">
           <input type="checkbox" id="showBadgeToggle" checked />
-          <span>Show my nickname in chat</span>
+          <span>Show nickname in chat</span>
         </label>
       </div>
 
-      <button type="button" id="newChatBtn" class="btn-primary-pill btn-full">
+      <button type="button" id="newChatBtn" class="btn-primary-pill btn-full side-new-chat">
         <svg class="btn-ico" aria-hidden="true"><use href="#ico-plus"></use></svg>
         <span>New chat</span>
       </button>
 
       <div class="side-section">
-        <div class="side-label">Region <span class="free-tag">FREE</span></div>
+        <div class="side-label"><span>Region</span><span class="free-tag">FREE</span></div>
         <div class="region-list" role="radiogroup" aria-label="Match Region">
           <button type="button" class="region-item active" data-region="worldwide"><svg class="reg-svg" aria-hidden="true"><use href="#ico-globe"></use></svg><span>Worldwide</span></button>
           <button type="button" class="region-item" data-region="us_ca"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-us"></use></svg><span>USA &amp; Canada</span></button>
           <button type="button" class="region-item" data-region="europe"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-eu"></use></svg><span>UK &amp; Europe</span></button>
           <button type="button" class="region-item" data-region="asia"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-asia"></use></svg><span>Asia</span></button>
         </div>
-        <p class="side-hint">Quiet region? Widens to Worldwide after 8s so you never wait.</p>
       </div>
 
       <div class="side-section">
-        <div class="side-label">Interests</div>
+        <div class="side-label"><span>Interests</span></div>
         <div class="tags-input-wrap">
           <div class="tags-list" id="tagsList"></div>
           <input type="text" id="interestInput" maxlength="24" placeholder="Add topic + Enter" autocomplete="off" />
@@ -328,10 +408,12 @@
       </div>
 
       <div class="side-section side-friends">
-        <div class="side-label">Friends <span class="count-chip" id="friendsCountText">0</span></div>
+        <div class="side-label">
+          <span class="side-label-left">Friends <span class="count-chip" id="friendsCountText">0</span></span>
+          <button type="button" id="openBackupBtn" class="btn-inline-backup">Backup code</button>
+        </div>
         <div id="friendsListWrap" class="friends-list-wrap"></div>
-        <div id="friendsEmptyState" class="friends-empty">After 3 messages in any chat, tap <svg class="inline-ico" aria-hidden="true"><use href="#ico-user-plus"></use></svg> in the top bar to add a friend.</div>
-        <button type="button" id="openBackupBtn" class="btn-ghost-sm">Backup code</button>
+        <div id="friendsEmptyState" class="friends-empty">Send 3+ messages in any chat, then tap <svg class="inline-ico" aria-hidden="true"><use href="#ico-user-plus"></use></svg> to add a friend.</div>
       </div>
 
       <div class="side-footer">
@@ -380,10 +462,7 @@
         </button>
 
         <div class="topbar-lobby-brand" id="topbarLobbyBrand">
-          <span class="brand-orb-wrap sm mobile-brand-orb" aria-hidden="true">
-            <span class="brand-orb-ring"></span>
-            <span class="brand-orb-core"></span>
-          </span>
+          <svg class="brand-mark-svg sm mobile-brand-orb" viewBox="0 0 36 36" aria-hidden="true"><use href="#ico-brand-mark"></use></svg>
           <span class="topbar-brand-title">Talk to Strangers</span>
           <span class="topbar-lounge-pill">
             <svg class="btn-ico" aria-hidden="true"><use href="#ico-shield"></use></svg>
@@ -392,7 +471,9 @@
         </div>
 
         <div class="peer-info hidden" id="topbarPeerInfo">
-          <span class="peer-orb" aria-hidden="true"></span>
+          <span class="peer-orb svg-avatar" id="peerAvatarOrb" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><use href="#ico-avatar-boy"></use></svg>
+          </span>
           <div class="peer-text">
             <div class="peer-title-row">
               <span id="chatStatusTitle">Ready when you are</span>
@@ -432,7 +513,9 @@
             <span>Sign in</span>
           </button>
           <button type="button" id="topbarUserChip" class="topbar-user-chip hidden" title="Account settings">
-            <span class="tuc-avatar" id="topbarUserInitial">A</span>
+            <span class="tuc-avatar svg-avatar" id="topbarUserInitial">
+              <svg viewBox="0 0 40 40"><use href="#ico-avatar-boy"></use></svg>
+            </span>
             <span class="tuc-name" id="topbarUserName">Member</span>
           </button>
 
@@ -782,6 +865,19 @@
               <span>Display nickname <em class="opt-inline">(optional)</em></span>
               <input type="text" id="authDisplayNameInput" maxlength="24" placeholder="e.g. Alex" autocomplete="nickname" />
             </label>
+            <div class="auth-field hidden" id="authAvatarGroup">
+              <span>Profile picture</span>
+              <div class="avatar-switch-row modal-avatar-row" role="radiogroup" aria-label="Choose profile picture">
+                <button type="button" class="avatar-pick-btn active" data-avatar-pick="boy">
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-boy"></use></svg>
+                  <span>Boy</span>
+                </button>
+                <button type="button" class="avatar-pick-btn" data-avatar-pick="girl">
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ico-avatar-girl"></use></svg>
+                  <span>Girl</span>
+                </button>
+              </div>
+            </div>
             <label class="auth-field">
               <span>Password</span>
               <input type="password" id="authPasswordInput" minlength="6" maxlength="64" placeholder="Min 6 characters" autocomplete="current-password" required />
@@ -884,6 +980,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>

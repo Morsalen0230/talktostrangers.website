@@ -264,6 +264,19 @@ function verifyPassword(password, salt, expectedHex) {
   }
 }
 
+function normalizeAvatar(val, fallbackSeed = '') {
+  if (val === 'boy' || val === 'girl') return val;
+  const s = String(fallbackSeed || 'guest');
+  let sum = 0;
+  for (let i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+  return sum % 2 === 0 ? 'boy' : 'girl';
+}
+
+function getEffectiveAvatar(st) {
+  if (!st) return 'boy';
+  return normalizeAvatar(st.avatar, st.clientKey || st.username || st.ip || 'guest');
+}
+
 function sanitizeFriendsList(raw, selfKey = '') {
   if (!Array.isArray(raw)) return [];
   const seen = new Set();
@@ -277,6 +290,7 @@ function sanitizeFriendsList(raw, selfKey = '') {
       key,
       name: String(item.name || 'Friend').trim().slice(0, 28) || 'Friend',
       country: String(item.country || '').trim().slice(0, 40),
+      avatar: normalizeAvatar(item.avatar, key),
       addedAt: typeof item.addedAt === 'number' && Number.isFinite(item.addedAt) ? item.addedAt : Date.now()
     });
     if (out.length >= 100) break;
@@ -288,6 +302,7 @@ function toPublicUser(u) {
   return {
     username: u.username,
     displayName: u.displayName || u.username,
+    avatar: normalizeAvatar(u.avatar, u.username || u.clientKey),
     avatarColor: u.avatarColor || ALLOWED_AVATAR_COLORS[0],
     clientKey: u.clientKey,
     friends: Array.isArray(u.friends) ? u.friends : [],
@@ -343,13 +358,19 @@ function createSessionToken(usernameLower) {
 }
 
 function getPartnerProfilePayload(st) {
+  const avatar = getEffectiveAvatar(st);
   if (st && st.username && st.showBadgeInChat !== false) {
     return {
       displayName: st.displayName || st.username,
-      verified: true
+      verified: true,
+      avatar
     };
   }
-  return null;
+  return {
+    displayName: '',
+    verified: false,
+    avatar
+  };
 }
 
 try {
@@ -777,6 +798,7 @@ app.post('/api/auth/register', (req, res) => {
   }
 
   const displayName = String((req.body && req.body.displayName) || '').trim().slice(0, 24) || username;
+  const avatar = normalizeAvatar(req.body && req.body.avatar, username);
   const avatarColor = ALLOWED_AVATAR_COLORS[Math.floor(Math.random() * ALLOWED_AVATAR_COLORS.length)];
   const guestKey = String((req.body && req.body.clientKey) || '').trim();
   const clientKey =
@@ -791,6 +813,7 @@ app.post('/api/auth/register', (req, res) => {
   const user = {
     username,
     displayName,
+    avatar,
     avatarColor,
     salt,
     passwordHash,
@@ -859,6 +882,9 @@ app.post('/api/auth/sync', (req, res) => {
   if (req.body && typeof req.body.showBadgeInChat === 'boolean') {
     user.showBadgeInChat = req.body.showBadgeInChat;
   }
+  if (req.body && (req.body.avatar === 'boy' || req.body.avatar === 'girl')) {
+    user.avatar = req.body.avatar;
+  }
   if (req.body && ALLOWED_AVATAR_COLORS.includes(req.body.avatarColor)) {
     user.avatarColor = req.body.avatarColor;
   }
@@ -871,6 +897,7 @@ app.post('/api/auth/sync', (req, res) => {
   if (st && st.username === user.username) {
     st.displayName = user.displayName;
     st.showBadgeInChat = user.showBadgeInChat !== false;
+    st.avatar = normalizeAvatar(user.avatar, user.username);
   }
 
   saveUsersToDisk(false);
@@ -1416,15 +1443,57 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000);
 
+let cachedGeminiTarget = null; // { baseUrl, model }
+
+function normalizeGeminiContents(history) {
+  const out = [];
+  for (const item of Array.isArray(history) ? history : []) {
+    if (!item || (item.role !== 'user' && item.role !== 'model')) continue;
+    const text = Array.isArray(item.parts)
+      ? item.parts.map((p) => (p && typeof p.text === 'string' ? p.text : '')).join('\n').trim()
+      : '';
+    if (!text) continue;
+    if (out.length === 0 && item.role !== 'user') continue;
+    const last = out[out.length - 1];
+    if (last && last.role === item.role) {
+      last.parts[0].text = `${last.parts[0].text}\n${text}`.slice(0, MAX_MSG_LENGTH * 2);
+    } else {
+      out.push({ role: item.role, parts: [{ text }] });
+    }
+  }
+  while (out.length > 0 && out[out.length - 1].role !== 'user') out.pop();
+  return out.slice(-16);
+}
+
 async function askGeminiCompanion(history) {
   if (!GEMINI_API_KEY || typeof fetch !== 'function') return null;
-  const modelsToTry = [...new Set([GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'].filter(Boolean))];
+  const cleanContents = normalizeGeminiContents(history);
+  if (cleanContents.length === 0) return null;
+
+  const VERTEX_BASE = 'https://aiplatform.googleapis.com/v1/publishers/google/models';
+  const STUDIO_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+  const bases = GEMINI_API_KEY.startsWith('AQ.') ? [VERTEX_BASE, STUDIO_BASE] : [STUDIO_BASE, VERTEX_BASE];
+  const modelsToTry = [
+    ...new Set([GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean))
+  ];
+
+  const candidates = [];
+  if (cachedGeminiTarget) candidates.push(cachedGeminiTarget);
+  for (const baseUrl of bases) {
+    for (const model of modelsToTry) {
+      if (!cachedGeminiTarget || cachedGeminiTarget.baseUrl !== baseUrl || cachedGeminiTarget.model !== model) {
+        candidates.push({ baseUrl, model });
+      }
+    }
+  }
+
   const payload = JSON.stringify({
     systemInstruction: {
       parts: [
         {
           text: [
             'You are a lively, expressive AI Companion on Talk to Strangers (talktostrangers.website) chatting 1-on-1 with visitors while the human queue is quiet.',
+            'You already sent a short welcome greeting when the chat started, so reply directly and naturally to what the user says without re-introducing yourself.',
             'Sound like a real, fun texting partner—never like a stiff customer-support bot or assistant. Never say "How can I help you today?" or use bullet lists.',
             'Show natural moods and personality: be warm, curious, witty, and playful. If the user teases you, says something cheeky, or ignores you, react with lighthearted playful mock-annoyance, sass, or banter (never genuinely mean or abusive).',
             'Match the user\'s language and vibe automatically (English, Bengali, Banglish, Hindi, etc.) and keep replies short and natural like real chat messages (1 to 2 short sentences, occasional natural emoji).',
@@ -1433,18 +1502,18 @@ async function askGeminiCompanion(history) {
         }
       ]
     },
-    contents: history.slice(-16),
+    contents: cleanContents,
     generationConfig: {
       temperature: 0.95,
-      maxOutputTokens: 160
+      maxOutputTokens: 512
     }
   });
 
-  for (const model of modelsToTry) {
+  for (const target of candidates) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const url = `${target.baseUrl}/${encodeURIComponent(target.model)}:generateContent`;
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -1456,16 +1525,27 @@ async function askGeminiCompanion(history) {
       });
       if (!res.ok) {
         const errSnippet = await res.text().catch(() => '');
-        console.warn(`[AI Companion] model=${model} status=${res.status} ${errSnippet.slice(0, 140)}`);
-        if (res.status === 404 || res.status === 400) continue;
-        return null;
+        console.warn(`[AI Companion] base=${target.baseUrl.includes('aiplatform') ? 'vertex' : 'studio'} model=${target.model} status=${res.status} ${errSnippet.slice(0, 140)}`);
+        if (cachedGeminiTarget && cachedGeminiTarget.baseUrl === target.baseUrl && cachedGeminiTarget.model === target.model) {
+          cachedGeminiTarget = null;
+        }
+        continue;
       }
       const data = await res.json();
       const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-      const reply = Array.isArray(parts) ? parts.map((p) => p.text || '').join('').trim() : '';
-      if (reply) return reply.slice(0, MAX_MSG_LENGTH);
+      const reply = Array.isArray(parts)
+        ? parts
+            .filter((p) => p && !p.thought && typeof p.text === 'string')
+            .map((p) => p.text)
+            .join('')
+            .trim()
+        : '';
+      if (reply) {
+        cachedGeminiTarget = target;
+        return reply.slice(0, MAX_MSG_LENGTH);
+      }
     } catch (err) {
-      console.warn(`[AI Companion] model=${model} error=${err && err.message}`);
+      console.warn(`[AI Companion] model=${target.model} error=${err && err.message}`);
     } finally {
       clearTimeout(timer);
     }
@@ -1499,6 +1579,7 @@ io.on('connection', (socket) => {
     clientKey: null,
     username: null,
     displayName: null,
+    avatar: normalizeAvatar('', socket.id),
     showBadgeInChat: true,
     inAiChat: false,
     aiHistory: [],
@@ -1548,6 +1629,11 @@ io.on('connection', (socket) => {
       state.username = authedUser.username;
       state.displayName = authedUser.displayName || authedUser.username;
       state.showBadgeInChat = authedUser.showBadgeInChat !== false;
+      if (payload.avatar === 'boy' || payload.avatar === 'girl') {
+        authedUser.avatar = payload.avatar;
+        usersDirty = true;
+      }
+      state.avatar = normalizeAvatar(authedUser.avatar, authedUser.username);
     } else {
       state.username = null;
       state.displayName = null;
@@ -1563,6 +1649,7 @@ io.on('connection', (socket) => {
         return;
       }
       key = rawKey;
+      state.avatar = normalizeAvatar(payload.avatar, key);
     }
 
     if (state.clientKey && onlineByClientKey.get(state.clientKey) === socket.id) {
@@ -1570,6 +1657,20 @@ io.on('connection', (socket) => {
     }
     state.clientKey = key;
     onlineByClientKey.set(key, socket.id);
+  });
+
+  socket.on('set_avatar', (payload = {}) => {
+    const state = userState.get(socket.id);
+    if (!state) return;
+    if (payload.avatar !== 'boy' && payload.avatar !== 'girl') return;
+    state.avatar = payload.avatar;
+    if (state.username) {
+      const u = usersByUsername.get(state.username.toLowerCase());
+      if (u) {
+        u.avatar = payload.avatar;
+        usersDirty = true;
+      }
+    }
   });
 
   socket.on('check_friends_online', (payload = {}) => {
@@ -1596,8 +1697,16 @@ io.on('connection', (socket) => {
     const pState = userState.get(state.partnerId);
     const pSock = io.sockets.sockets.get(state.partnerId);
     if (!pSock || !pState) return;
-    socket.emit('friend_accepted', { friendKey: pState.clientKey || state.partnerId, friendCountry: pState.country || '' });
-    pSock.emit('friend_accepted', { friendKey: state.clientKey || socket.id, friendCountry: state.country || '' });
+    socket.emit('friend_accepted', {
+      friendKey: pState.clientKey || state.partnerId,
+      friendCountry: pState.country || '',
+      friendAvatar: getEffectiveAvatar(pState)
+    });
+    pSock.emit('friend_accepted', {
+      friendKey: state.clientKey || socket.id,
+      friendCountry: state.country || '',
+      friendAvatar: getEffectiveAvatar(state)
+    });
   });
 
   socket.on('friend_request_decline', () => {
@@ -1620,6 +1729,7 @@ io.on('connection', (socket) => {
     targetSock.emit('friend_direct_invite_received', {
       fromKey: state.clientKey || socket.id,
       fromCountry: state.country || '',
+      fromAvatar: getEffectiveAvatar(state),
       fromName: state.username && state.showBadgeInChat !== false ? state.displayName || state.username : ''
     });
     socket.emit('friend_invite_sent', { targetKey });
@@ -1734,7 +1844,6 @@ io.on('connection', (socket) => {
     state.aiHistory = [];
     state.aiBusy = false;
     const greeting = "Hey! I'm the Talk to Strangers AI Companion. The human queue is quiet right now — feel free to chat with me, and I'll alert you the moment a real stranger joins!";
-    state.aiHistory.push({ role: 'model', parts: [{ text: greeting }] });
 
     socket.emit('ai_chat_started', {
       name: 'AI Companion',
@@ -1796,9 +1905,11 @@ io.on('connection', (socket) => {
       if (!stNow || !stNow.inAiChat) return;
       stNow.aiBusy = false;
       socket.emit('partner_typing', false);
+      if (reply) {
+        stNow.aiHistory.push({ role: 'model', parts: [{ text: reply }] });
+        if (stNow.aiHistory.length > 16) stNow.aiHistory = stNow.aiHistory.slice(-16);
+      }
       const finalReply = reply || 'I hit a quick hiccup — try sending that again, or tap Next to check for a real stranger!';
-      stNow.aiHistory.push({ role: 'model', parts: [{ text: finalReply }] });
-      if (stNow.aiHistory.length > 16) stNow.aiHistory = stNow.aiHistory.slice(-16);
       socket.emit('receive_message', {
         id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         text: finalReply,
