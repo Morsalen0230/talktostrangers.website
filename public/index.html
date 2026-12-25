@@ -7,7 +7,7 @@
   <title>Talk to Strangers: Free 1-on-1 Anonymous Random Text Chat</title>
   <meta name="description" content="Talk to strangers worldwide 1-on-1 for free. Instant anonymous random text chat with free region and interest filters—no login, no signup, zero chat logs." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#070a13" id="metaThemeColor" />
   <link rel="canonical" href="https://talktostrangers.website/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.json" />
@@ -72,10 +72,148 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
 </head>
 <body data-default-region="worldwide">
+  <!-- Crisp Vector Icon Sprite (Replaces all OS-dependent emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ico-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="rgba(6,182,212,0.14)" stroke="currentColor" stroke-width="1.8"></circle>
+      <ellipse cx="12" cy="12" rx="4.2" ry="9.5" fill="none" stroke="currentColor" stroke-width="1.5"></ellipse>
+      <line x1="2.7" y1="12" x2="21.3" y2="12" stroke="currentColor" stroke-width="1.5"></line>
+      <path d="M4.6 7.5h14.8M4.6 16.5h14.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.72"></path>
+    </symbol>
+    <symbol id="ico-flag-us" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#f8fafc"></circle>
+      <path d="M4.4 5.5a10 10 0 0 1 15.2 0H4.4z" fill="#ef4444"></path>
+      <rect x="2.6" y="7.8" width="18.8" height="2.2" rx="1" fill="#ef4444"></rect>
+      <rect x="2.2" y="12.1" width="19.6" height="2.2" rx="1" fill="#ef4444"></rect>
+      <path d="M3.6 16.4h16.8a10 10 0 0 1-1.9 2.2H5.5a10 10 0 0 1-1.9-2.2z" fill="#ef4444"></path>
+      <path d="M12 2A10 10 0 0 0 2 12h10.4V2H12z" fill="#1e3a8a"></path>
+      <circle cx="6.3" cy="6.6" r="0.9" fill="#ffffff"></circle>
+      <circle cx="9.6" cy="5.5" r="0.9" fill="#ffffff"></circle>
+      <circle cx="5.2" cy="9.6" r="0.9" fill="#ffffff"></circle>
+      <circle cx="8.1" cy="8.5" r="0.9" fill="#ffffff"></circle>
+      <circle cx="10.3" cy="9.8" r="0.9" fill="#ffffff"></circle>
+      <circle cx="12" cy="12" r="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="ico-flag-eu" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#1d4ed8"></circle>
+      <circle cx="12" cy="5.8" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="16.4" cy="7.6" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="18.2" cy="12" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="16.4" cy="16.4" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="12" cy="18.2" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="7.6" cy="16.4" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="5.8" cy="12" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="7.6" cy="7.6" r="1.05" fill="#fbbf24"></circle>
+      <circle cx="12" cy="12" r="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="ico-flag-asia" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.6" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.7"></circle>
+      <path d="M12 4.8l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z" fill="#10b981"></path>
+      <circle cx="12" cy="12" r="1.6" fill="var(--card-bg)"></circle>
+    </symbol>
+    <symbol id="ico-flag-in" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#f8fafc"></circle>
+      <path d="M3.1 7.4a10 10 0 0 1 17.8 0H3.1z" fill="#f97316"></path>
+      <path d="M3.1 16.6a10 10 0 0 0 17.8 0H3.1z" fill="#16a34a"></path>
+      <circle cx="12" cy="12" r="2.3" fill="none" stroke="#1e3a8a" stroke-width="1.3"></circle>
+      <circle cx="12" cy="12" r="0.8" fill="#1e3a8a"></circle>
+      <circle cx="12" cy="12" r="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="ico-bolt" viewBox="0 0 24 24">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polygon>
+    </symbol>
+    <symbol id="ico-shield" viewBox="0 0 24 24">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></line>
+      <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+    </symbol>
+    <symbol id="ico-user-plus" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="8.5" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <line x1="20" y1="8" x2="20" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="23" y1="11" x2="17" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-key" viewBox="0 0 24 24">
+      <circle cx="7.5" cy="15.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M10.7 12.3L19 4m-1.5 1.5l3 3M15 8l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-volume-on" viewBox="0 0 24 24">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="ico-volume-off" viewBox="0 0 24 24">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-chat-spark" viewBox="0 0 24 24">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-arrow-right" viewBox="0 0 24 24">
+      <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></line>
+      <polyline points="12 5 19 12 12 19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+    </symbol>
+    <symbol id="ico-arrow-left" viewBox="0 0 24 24">
+      <line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+      <polyline points="12 19 5 12 12 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+    </symbol>
+    <symbol id="ico-reply" viewBox="0 0 24 24">
+      <polyline points="9 17 4 12 9 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-hash" viewBox="0 0 24 24">
+      <line x1="4" y1="9" x2="20" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="4" y1="15" x2="20" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="10" y1="3" x2="8" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="16" y1="3" x2="14" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-home" viewBox="0 0 24 24">
+      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-x-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <polyline points="7 10 12 15 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-flag" viewBox="0 0 24 24">
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-ban" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24">
+      <line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+      <line x1="12" y1="20" x2="12" y2="4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+      <line x1="6" y1="20" x2="6" y2="14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></line>
+    </symbol>
+    <symbol id="ico-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M8.5 12.5l2.3 2.3 4.8-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="12" y1="17" x2="12.01" y2="17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></line>
+    </symbol>
+  </svg>
   <!-- Animated Aurora Mesh Background -->
   <div class="aurora-bg" aria-hidden="true">
     <span class="blob b1"></span>
@@ -104,7 +242,10 @@
       <div class="account-card" id="guestAccountCard">
         <div class="side-label">Guest Mode <span class="optional-tag">OPTIONAL</span></div>
         <p class="acct-hint">Sign in to sync friends &amp; nickname across devices.</p>
-        <button type="button" id="openAuthModalBtn" class="btn-acct-cta">Sign in / Sign up</button>
+        <button type="button" id="openAuthModalBtn" class="btn-acct-cta">
+          <svg class="btn-ico" aria-hidden="true"><use href="#ico-user"></use></svg>
+          <span>Sign in / Sign up</span>
+        </button>
       </div>
 
       <div class="account-card hidden" id="userAccountCard">
@@ -112,7 +253,7 @@
           <span class="acct-avatar" id="userAvatarCircle">A</span>
           <div class="acct-meta">
             <div class="acct-display" id="userDisplayNameText">Member</div>
-            <div class="acct-handle" id="userHandleText">@member · ✓</div>
+            <div class="acct-handle" id="userHandleText">@member · Verified</div>
           </div>
           <div class="acct-actions-mini">
             <button type="button" id="editProfileBtn" class="btn-acct-mini" title="Edit nickname">Edit</button>
@@ -123,22 +264,28 @@
           <input type="text" id="editNicknameInput" maxlength="24" placeholder="Display nickname" autocomplete="off" />
           <button type="button" id="saveNicknameBtn" class="btn-acct-save">Save</button>
         </div>
-        <button type="button" id="openSecurityBtn" class="btn-acct-security">🔑 Recovery code &amp; password</button>
+        <button type="button" id="openSecurityBtn" class="btn-acct-security">
+          <svg class="btn-ico" aria-hidden="true"><use href="#ico-key"></use></svg>
+          <span>Recovery code &amp; password</span>
+        </button>
         <label class="acct-toggle">
           <input type="checkbox" id="showBadgeToggle" checked />
           <span>Show my nickname in chat</span>
         </label>
       </div>
 
-      <button type="button" id="newChatBtn" class="btn-primary-pill btn-full">＋ New chat</button>
+      <button type="button" id="newChatBtn" class="btn-primary-pill btn-full">
+        <svg class="btn-ico" aria-hidden="true"><use href="#ico-plus"></use></svg>
+        <span>New chat</span>
+      </button>
 
       <div class="side-section">
         <div class="side-label">Region <span class="free-tag">FREE</span></div>
         <div class="region-list" role="radiogroup" aria-label="Match Region">
-          <button type="button" class="region-item active" data-region="worldwide">🌍 Worldwide</button>
-          <button type="button" class="region-item" data-region="us_ca">🇺🇸 USA &amp; Canada</button>
-          <button type="button" class="region-item" data-region="europe">🇪🇺 UK &amp; Europe</button>
-          <button type="button" class="region-item" data-region="asia">🌏 Asia</button>
+          <button type="button" class="region-item active" data-region="worldwide"><svg class="reg-svg" aria-hidden="true"><use href="#ico-globe"></use></svg><span>Worldwide</span></button>
+          <button type="button" class="region-item" data-region="us_ca"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-us"></use></svg><span>USA &amp; Canada</span></button>
+          <button type="button" class="region-item" data-region="europe"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-eu"></use></svg><span>UK &amp; Europe</span></button>
+          <button type="button" class="region-item" data-region="asia"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-asia"></use></svg><span>Asia</span></button>
         </div>
         <p class="side-hint">Quiet region? Widens to Worldwide after 8s so you never wait.</p>
       </div>
@@ -162,7 +309,7 @@
       <div class="side-section side-friends">
         <div class="side-label">Friends <span class="count-chip" id="friendsCountText">0</span></div>
         <div id="friendsListWrap" class="friends-list-wrap"></div>
-        <div id="friendsEmptyState" class="friends-empty">After 3 messages in any chat, tap ＋👤 to save a friend.</div>
+        <div id="friendsEmptyState" class="friends-empty">After 3 messages in any chat, tap <svg class="inline-ico" aria-hidden="true"><use href="#ico-user-plus"></use></svg> in the top bar to add a friend.</div>
         <button type="button" id="openBackupBtn" class="btn-ghost-sm">Backup code</button>
       </div>
 
@@ -184,7 +331,10 @@
               <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
           </button>
-          <button type="button" id="soundToggle" class="icon-btn" title="Toggle Sound" aria-label="Toggle sound">🔊</button>
+          <button type="button" id="soundToggle" class="icon-btn" title="Toggle Sound" aria-label="Toggle sound">
+            <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#ico-volume-on"></use></svg>
+            <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#ico-volume-off"></use></svg>
+          </button>
         </div>
         <nav class="side-links" aria-label="Info Links">
           <a href="/about">About</a> ·
@@ -208,7 +358,19 @@
           </svg>
         </button>
 
-        <div class="peer-info">
+        <div class="topbar-lobby-brand" id="topbarLobbyBrand">
+          <span class="brand-orb-wrap sm mobile-brand-orb" aria-hidden="true">
+            <span class="brand-orb-ring"></span>
+            <span class="brand-orb-core"></span>
+          </span>
+          <span class="topbar-brand-title">Talk to Strangers</span>
+          <span class="topbar-lounge-pill">
+            <svg class="btn-ico" aria-hidden="true"><use href="#ico-shield"></use></svg>
+            <span>Anonymous 1-on-1 Lounge · Zero Logs</span>
+          </span>
+        </div>
+
+        <div class="peer-info hidden" id="topbarPeerInfo">
           <span class="peer-orb" aria-hidden="true"></span>
           <div class="peer-text">
             <div class="peer-title-row">
@@ -225,7 +387,27 @@
         </div>
 
         <div class="topbar-actions">
-          <button type="button" id="topbarSignInBtn" class="btn-topbar-signin">Sign in</button>
+          <button type="button" id="topbarThemeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+            <svg id="topMoonIcon" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <svg id="topSunIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+
+          <button type="button" id="topbarSignInBtn" class="btn-topbar-signin">
+            <svg class="btn-ico" aria-hidden="true"><use href="#ico-user"></use></svg>
+            <span>Sign in</span>
+          </button>
           <button type="button" id="topbarUserChip" class="topbar-user-chip hidden" title="Account settings">
             <span class="tuc-avatar" id="topbarUserInitial">A</span>
             <span class="tuc-name" id="topbarUserName">Member</span>
@@ -233,12 +415,7 @@
 
           <div class="friend-btn-anchor hidden" id="addFriendWrap">
             <button type="button" id="addFriendBtn" class="icon-btn" title="Add friend" aria-label="Add friend">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <line x1="20" y1="8" x2="20" y2="14"></line>
-                <line x1="23" y1="11" x2="17" y2="11"></line>
-              </svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#ico-user-plus"></use></svg>
               <span class="friend-unlock-dot"></span>
             </button>
             <div class="friend-tooltip hidden" id="friendTooltip">
@@ -247,7 +424,7 @@
             </div>
           </div>
 
-          <div class="menu-anchor">
+          <div class="menu-anchor hidden" id="chatMenuWrap">
             <button type="button" id="chatMenuBtn" class="icon-btn" aria-label="Chat menu" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
                 <circle cx="12" cy="5" r="2"></circle>
@@ -256,13 +433,13 @@
               </svg>
             </button>
             <div id="chatMenuDropdown" class="chat-dropdown hidden" role="menu">
-              <button type="button" class="drop-item" id="menuBackHome">Back to lobby</button>
-              <button type="button" class="drop-item" id="menuEndChat">End chat</button>
-              <button type="button" class="drop-item" id="menuSaveChat">Save chat (.txt)</button>
-              <button type="button" class="drop-item" id="menuFriends">Backup code</button>
-              <div class="drop-divider"></div>
-              <button type="button" class="drop-item danger" id="menuReport">Report stranger</button>
-              <button type="button" class="drop-item danger" id="menuBlock">Block &amp; skip</button>
+              <button type="button" class="drop-item" id="menuBackHome"><svg class="drop-ico" aria-hidden="true"><use href="#ico-home"></use></svg><span>Back to lobby</span></button>
+              <button type="button" class="drop-item" id="menuEndChat"><svg class="drop-ico" aria-hidden="true"><use href="#ico-x-circle"></use></svg><span id="menuEndChatLabel">End chat</span></button>
+              <button type="button" class="drop-item" id="menuSaveChat"><svg class="drop-ico" aria-hidden="true"><use href="#ico-download"></use></svg><span>Save chat (.txt)</span></button>
+              <button type="button" class="drop-item" id="menuFriends"><svg class="drop-ico" aria-hidden="true"><use href="#ico-key"></use></svg><span id="menuFriendsLabel">Backup code</span></button>
+              <div class="drop-divider" id="menuModerationDivider"></div>
+              <button type="button" class="drop-item danger" id="menuReport"><svg class="drop-ico" aria-hidden="true"><use href="#ico-flag"></use></svg><span>Report stranger</span></button>
+              <button type="button" class="drop-item danger" id="menuBlock"><svg class="drop-ico" aria-hidden="true"><use href="#ico-ban"></use></svg><span>Block &amp; skip</span></button>
             </div>
           </div>
         </div>
@@ -281,14 +458,38 @@
           <p class="hero-sub" id="heroSub">1-on-1 text chat with free region &amp; interest matching. Zero signup.</p>
 
           <div class="hero-regions mobile-only" role="radiogroup" aria-label="Quick Region Picker">
-            <button type="button" class="region-item active" data-region="worldwide">🌍 Worldwide</button>
-            <button type="button" class="region-item" data-region="us_ca">🇺🇸 USA &amp; Canada</button>
-            <button type="button" class="region-item" data-region="europe">🇪🇺 UK &amp; Europe</button>
-            <button type="button" class="region-item" data-region="asia">🌏 Asia</button>
+            <button type="button" class="region-item active" data-region="worldwide"><svg class="reg-svg" aria-hidden="true"><use href="#ico-globe"></use></svg><span>Worldwide</span></button>
+            <button type="button" class="region-item" data-region="us_ca"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-us"></use></svg><span>USA &amp; Canada</span></button>
+            <button type="button" class="region-item" data-region="europe"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-eu"></use></svg><span>UK &amp; Europe</span></button>
+            <button type="button" class="region-item" data-region="asia"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-asia"></use></svg><span>Asia</span></button>
+          </div>
+
+          <!-- Compact Mobile Topics Picker (Zero clutter when closed) -->
+          <div class="hero-topics-wrap mobile-only">
+            <button type="button" id="heroTopicsBtn" class="hero-topics-btn" aria-expanded="false">
+              <svg class="btn-ico" aria-hidden="true"><use href="#ico-hash"></use></svg>
+              <span id="heroTopicsBtnLabel">Add topics (optional)</span>
+            </button>
+            <div id="heroTopicsTray" class="hero-topics-tray hidden">
+              <div class="tags-input-wrap">
+                <div class="tags-list" id="mobileTagsList"></div>
+                <input type="text" id="mobileInterestInput" maxlength="24" placeholder="Type topic + Enter" autocomplete="off" />
+              </div>
+              <div class="quick-chips">
+                <button type="button" class="chip" data-tag="music">#music</button>
+                <button type="button" class="chip" data-tag="gaming">#gaming</button>
+                <button type="button" class="chip" data-tag="movies">#movies</button>
+                <button type="button" class="chip" data-tag="anime">#anime</button>
+                <button type="button" class="chip" data-tag="nightowl">#nightowl</button>
+                <button type="button" class="chip" data-tag="travel">#travel</button>
+              </div>
+            </div>
           </div>
 
           <button type="button" id="startChatBtn" class="btn-start">
+            <svg class="start-ico" aria-hidden="true"><use href="#ico-chat-spark"></use></svg>
             <span>Start chatting</span>
+            <svg class="start-arrow" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
             <kbd>Enter</kbd>
           </button>
 
@@ -306,19 +507,25 @@
 
         <div class="feature-grid">
           <article class="glass-card">
-            <div class="gc-ico">🌍</div>
-            <h3>Free region filters</h3>
-            <p>Match with USA &amp; Canada, UK &amp; Europe, Asia, or Worldwide — zero paywalls.</p>
+            <div class="gc-ico indigo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#ico-globe"></use></svg></div>
+            <div class="gc-copy">
+              <h3>Free region filters</h3>
+              <p>Match with USA &amp; Canada, UK &amp; Europe, Asia, or Worldwide — zero paywalls.</p>
+            </div>
           </article>
           <article class="glass-card">
-            <div class="gc-ico">⚡</div>
-            <h3>No login, ever</h3>
-            <p>No email, phone, or profile setup. Pick topics in the sidebar and jump right in.</p>
+            <div class="gc-ico cyan" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#ico-bolt"></use></svg></div>
+            <div class="gc-copy">
+              <h3>No login, ever</h3>
+              <p>No email, phone, or profile setup. Pick topics in the sidebar and jump right in.</p>
+            </div>
           </article>
           <article class="glass-card">
-            <div class="gc-ico">🔒</div>
-            <h3>Vanishes on exit</h3>
-            <p>Ephemeral 1-on-1 rooms deleted immediately when you disconnect.</p>
+            <div class="gc-ico violet" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#ico-shield"></use></svg></div>
+            <div class="gc-copy">
+              <h3>Vanishes on exit</h3>
+              <p>Ephemeral 1-on-1 rooms deleted immediately when you disconnect.</p>
+            </div>
           </article>
         </div>
 
@@ -342,10 +549,10 @@
         </div>
 
         <nav class="region-links" aria-label="Chat by Region">
-          <a href="/usa">🇺🇸 USA Chat</a>
-          <a href="/uk">🇬🇧 UK &amp; Europe</a>
-          <a href="/india">🇮🇳 India &amp; Asia</a>
-          <a href="/anonymous-chat">🔒 Anonymous Chat</a>
+          <a href="/usa"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-us"></use></svg><span>USA Chat</span></a>
+          <a href="/uk"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-eu"></use></svg><span>UK &amp; Europe</span></a>
+          <a href="/india"><svg class="reg-svg" aria-hidden="true"><use href="#ico-flag-in"></use></svg><span>India &amp; Asia</span></a>
+          <a href="/anonymous-chat"><svg class="reg-svg" aria-hidden="true"><use href="#ico-shield"></use></svg><span>Anonymous Chat</span></a>
         </nav>
 
         <section class="seo-card faq" aria-labelledby="faqHeading">
@@ -397,7 +604,7 @@
             <div class="reply-preview-who" id="replyPreviewWho">Replying to Stranger</div>
             <div class="reply-preview-text" id="replyPreviewText"></div>
           </div>
-          <button type="button" class="reply-preview-close" id="cancelReplyBtn" aria-label="Cancel reply">✕</button>
+          <button type="button" class="reply-preview-close" id="cancelReplyBtn" aria-label="Cancel reply">&times;</button>
         </div>
 
         <form class="chat-bottom-pill" id="chatForm" autocomplete="off">
@@ -433,7 +640,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="reportTitle">Report stranger</h2>
-        <button type="button" class="modal-close-btn" id="closeReportBtn" aria-label="Close">✕</button>
+        <button type="button" class="modal-close-btn" id="closeReportBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <p class="modal-sub">Select a reason. This will immediately end your current chat.</p>
@@ -486,8 +693,8 @@
   <!-- LIVE ADMIN POLL CARD -->
   <div id="livePollCard" class="live-poll-card hidden" role="dialog" aria-label="Quick Poll">
     <div class="live-poll-head">
-      <span class="live-poll-badge">📊 Quick Poll</span>
-      <button type="button" class="live-poll-close" id="closePollCardBtn" aria-label="Close poll">✕</button>
+      <span class="live-poll-badge"><svg class="btn-ico" aria-hidden="true"><use href="#ico-chart"></use></svg><span>Quick Poll</span></span>
+      <button type="button" class="live-poll-close" id="closePollCardBtn" aria-label="Close poll">&times;</button>
     </div>
     <div class="live-poll-q" id="livePollQuestion"></div>
     <div class="live-poll-options" id="livePollOptions"></div>
@@ -498,7 +705,7 @@
     <div class="modal-card auth-modal-card">
       <div class="modal-head">
         <h2 id="authModalTitle">Your free account</h2>
-        <button type="button" class="modal-close-btn" id="closeAuthModalBtn" aria-label="Close">✕</button>
+        <button type="button" class="modal-close-btn" id="closeAuthModalBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <!-- Pane 1: Login / Register -->
@@ -523,7 +730,7 @@
             <div class="forgot-link-row" id="forgotPasswordRow">
               <button type="button" id="forgotPasswordBtn" class="btn-text-link">Forgot password?</button>
             </div>
-            <p class="auth-perk" id="authPerkNote">✓ Free forever · No email required · Syncs your friends list</p>
+            <p class="auth-perk" id="authPerkNote"><svg class="btn-ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span>Free forever · No email required · Syncs your friends list</span></p>
             <p id="authErrorMsg" class="age-error hidden"></p>
             <button type="submit" id="authSubmitBtn" class="btn-primary-pill btn-full">Log in</button>
           </form>
@@ -532,7 +739,7 @@
         <!-- Pane 2: Reset Password via Recovery Code -->
         <div id="authResetPane" class="hidden">
           <div class="forgot-link-row" style="justify-content:flex-start;margin-bottom:8px;">
-            <button type="button" id="backToLoginBtn" class="btn-text-link">← Back to Log in</button>
+            <button type="button" id="backToLoginBtn" class="btn-text-link"><svg class="btn-ico" aria-hidden="true"><use href="#ico-arrow-left"></use></svg><span>Back to Log in</span></button>
           </div>
           <p class="modal-sub" style="margin-bottom:10px;">Enter your username and private <strong>Recovery Code</strong> to set a new password.</p>
           <form id="authResetForm" class="auth-form" autocomplete="off">
@@ -555,7 +762,7 @@
 
         <!-- Pane 3: Post-Signup Recovery Code Display -->
         <div id="authRecoveryPane" class="hidden">
-          <p class="auth-perk" style="margin-bottom:10px;">🎉 Account created! Save your private Recovery Code</p>
+          <p class="auth-perk" style="margin-bottom:10px;"><svg class="btn-ico" aria-hidden="true"><use href="#ico-check-circle"></use></svg><span>Account created! Save your private Recovery Code</span></p>
           <p class="modal-sub" style="margin-bottom:8px;">We never ask for your email. Keep this code private and safe — it is the only way to reset your password if you forget it.</p>
           <div class="backup-box">
             <div class="backup-code-box" id="signupRecoveryCodeText">RCV-XXXX-XXXX-XXXX</div>
@@ -571,8 +778,8 @@
   <div id="securityModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="securityModalTitle">
     <div class="modal-card auth-modal-card">
       <div class="modal-head">
-        <h2 id="securityModalTitle">🔑 Recovery &amp; Password</h2>
-        <button type="button" class="modal-close-btn" id="closeSecurityModalBtn" aria-label="Close">✕</button>
+        <h2 id="securityModalTitle" class="modal-title-flex"><svg class="title-ico" aria-hidden="true"><use href="#ico-key"></use></svg><span>Recovery &amp; Password</span></h2>
+        <button type="button" class="modal-close-btn" id="closeSecurityModalBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <p class="modal-sub" style="margin-bottom:6px;">Use this private code with <strong>Forgot password?</strong> if you ever lose your password. Never share it.</p>
@@ -605,8 +812,8 @@
   <div id="adminWarningModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="adminWarnTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="adminWarnTitle">⚠️ Community Warning</h2>
-        <button type="button" class="modal-close-btn" id="closeAdminWarnBtn" aria-label="Close">✕</button>
+        <h2 id="adminWarnTitle" class="modal-title-flex"><svg class="title-ico warn-ico" aria-hidden="true"><use href="#ico-alert"></use></svg><span>Community Warning</span></h2>
+        <button type="button" class="modal-close-btn" id="closeAdminWarnBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <p id="adminWarnMessage" class="modal-sub" style="color:var(--heading);font-weight:600;margin-bottom:0;"></p>
@@ -618,6 +825,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>
