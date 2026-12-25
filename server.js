@@ -54,74 +54,311 @@ const adSlotSnippet = ADSTERRA_NATIVE_HTML
   : '';
 const baseIndexHtml = rawIndexHtml.replace('<!-- ADSTERRA_NATIVE_SLOT -->', adSlotSnippet);
 
-// Dedicated Country / Intent SEO Landing Variants
+function escapeHtmlText(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Dedicated Country / Intent SEO Landing Variants (Each with unique intro, 5 unique FAQs, matching JSON-LD & keywords)
 const SEO_VARIANTS = {
   '/': {
     region: 'worldwide',
     title: 'Talk to Strangers Online Free — Text Chat, No Login',
     description: 'Talk to strangers online free with instant 1-on-1 random text chat. Chat with random people worldwide or by country—text only, no login, no signup, zero logs.',
+    keywords: 'talk to strangers, talk to strangers online, talk to strangers online free, talk to strangers free, talk to strangers free no sign up, talk to strangers free no sign in, talk to strangers text, talk to strangers text chat, talk to strangers text only, talk to strangers text online free, talk to strangers website, talktostrangers.website, talk to strangers for free, talk to strangers chat, talkwithstranger, speak to strangers, talk for strangers, talk to random people, talk to random people text, chat with random people, chat to strangers, stranger chat, free random chat, random text chat, chat random text chat, random chat text only, random text chat with strangers, random text chat sites, random text chat online, anonymous chat, anonymous chats, anonymous chat online, anonymous chat text, anonymous chat with strangers, anonymous chat website, anonymous chat sites, talk to strangers usa uk india, free 1-on-1 text chat no login',
     h1: 'Talk to strangers, instantly and anonymously.',
-    sub: '1-on-1 text chat with free region & interest matching. Zero signup.'
+    sub: '1-on-1 text chat with free region & interest matching. Zero signup.',
+    faqHeading: 'Talk to Strangers Online Free — FAQ',
+    intro: 'Talk to Strangers (talktostrangers.website) connects adults worldwide in real-time 1-on-1 text conversations directly in your browser. Enjoy instant random matching, free topic tags, emoji reactions, and disappearing rooms with zero mandatory registration.',
+    faqs: [
+      {
+        q: 'How can I talk to strangers online free with no sign up?',
+        a: 'Just pick a region or optional topic and click Start chatting. Talk to Strangers (talktostrangers.website) connects you 1-on-1 with random people instantly—completely free, text-only, and with no login or email required.'
+      },
+      {
+        q: 'Is this a text-only random chat without camera or download?',
+        a: 'Yes. Talk to Strangers is 100% browser-based random chat text only—no camera, no microphone, and no app download. Enjoy fast 1-on-1 conversations with free interest matching, replies, and emoji reactions.'
+      },
+      {
+        q: 'Are country, region, and interest filters really free?',
+        a: 'Yes—choosing Worldwide, USA & Canada, UK & Europe, or Asia and adding up to 5 interest tags is 100% free with zero paywalls, coins, or subscriptions.'
+      },
+      {
+        q: 'Are my anonymous chats private and deleted on exit?',
+        a: 'Every conversation is ephemeral and wiped immediately when either person disconnects. We never ask for your phone number, email address, or real name.'
+      },
+      {
+        q: 'Can I add friends or save my contacts across devices?',
+        a: 'Yes. After 3 messages in any chat, you can send a friend request. Stay 100% guest with a private backup code, or optionally create a free username-only account to sync your friends list across devices.'
+      }
+    ]
   },
   '/usa': {
     region: 'us_ca',
     title: 'Talk to Strangers USA: Free Random Text Chat (No Login)',
     description: 'Meet and talk to strangers from the USA & Canada instantly. 100% free anonymous 1-on-1 random text chat—no account, free interest tags, zero saved history.',
+    keywords: 'talk to strangers usa, talk to strangers in usa, chat with strangers usa, chat with strangers usa free, american stranger chat, talk to random people usa, usa anonymous text chat, talk to strangers canada, usa canada stranger chat, random text chat usa, random text chat usa no login, meet strangers online united states, talk to americans online free, free american text chat 1 on 1, anonymous chat usa no sign up, stranger chat united states, north america random text chat, late night text chat usa, talk to strangers nyc california texas, free us stranger chat website',
     h1: 'Talk to strangers in the USA & Canada.',
-    sub: 'Free anonymous 1-on-1 text chat with North American & global matching.'
+    sub: 'Free anonymous 1-on-1 text chat with North American & global matching.',
+    faqHeading: 'USA & Canada Stranger Text Chat — FAQ',
+    intro: 'Our North America lounge presets your preference to USA & Canada so you can jump straight into casual 1-on-1 text chats across Eastern, Central, Mountain, and Pacific time zones—hosted on low-latency Dallas, Texas infrastructure for instant message delivery.',
+    faqs: [
+      {
+        q: 'How do I chat with strangers in the USA and Canada for free?',
+        a: 'Opening talktostrangers.website/usa automatically selects the USA & Canada region filter for you. Click Start chatting to match 1-on-1 in your browser without creating an account or paying for country filters.'
+      },
+      {
+        q: 'What are the best times to find active US & Canadian chatters?',
+        a: 'North American traffic peaks during afternoon, evening, and late-night hours across EST, CST, and PST—especially around popular tags like #music, #gaming, #movies, #college, and #nightowl.'
+      },
+      {
+        q: 'Does USA stranger chat work smoothly on iPhone and Android browsers?',
+        a: 'Yes. The lounge is optimized for Safari on iOS, Chrome on Android, and all desktop browsers with instant WebSocket reconnects if you switch between Wi-Fi and 5G.'
+      },
+      {
+        q: 'Do I need to verify a US phone number or email address to join?',
+        a: 'Never. We do not collect phone numbers, emails, or social logins. You enter as an anonymous adult (18+) guest in one click.'
+      },
+      {
+        q: 'What happens if my local queue is briefly quiet late at night?',
+        a: 'You never get stuck on an endless spinner—our matchmaking seamlessly pairs you with active English-speaking visitors online worldwide, or lets you opt into our badged AI Companion until the next human arrives.'
+      }
+    ]
   },
   '/uk': {
     region: 'europe',
     title: 'Talk to Strangers UK: Free Anonymous Text Chat Online',
     description: 'Chat 1-on-1 with strangers across the UK & Europe for free. Fast, private random text chat in your browser—no login required and chats vanish on exit.',
+    keywords: 'talk to strangers uk, talk to strangers in uk, uk stranger chat, uk stranger chat free, anonymous text chat uk, chat with british strangers, chat with strangers uk online, talk to random people uk, random text chat uk no login, free 1 on 1 chat united kingdom, london stranger chat online, talk to strangers england scotland ireland, talk to strangers europe, european stranger text chat, anonymous chat uk no sign up, british random text chat free, meet strangers online uk, late night chat uk strangers, free uk text chat website',
     h1: 'Talk to strangers across the UK & Europe.',
-    sub: 'Private 1-on-1 text chat with free European & global matching. No signup.'
+    sub: 'Private 1-on-1 text chat with free European & global matching. No signup.',
+    faqHeading: 'UK & Europe Anonymous Text Chat — FAQ',
+    intro: 'Built for visitors across the United Kingdom, Ireland, and continental Europe, the UK & Europe lounge presets your regional preference automatically so you can enjoy witty banter, cultural exchange, or late-evening tea breaks with zero registration.',
+    faqs: [
+      {
+        q: 'Can I use Talk to Strangers in the UK and Europe without registering?',
+        a: 'Yes. Visiting /uk pre-selects the UK & Europe preference and lets you connect 1-on-1 immediately with zero personal data, email signup, or credit card required.'
+      },
+      {
+        q: 'Which languages are commonly used in the UK & Europe lounge?',
+        a: 'English is the primary language across most 1-on-1 chats, and you can also add language or country interest tags (such as #uk, #london, #french, #german, or #spanish) to meet fellow speakers.'
+      },
+      {
+        q: 'How does Talk to Strangers respect UK & European data privacy?',
+        a: 'We practice strict data minimization: guest chats require zero personal identifiers, room transcripts exist only in temporary RAM while active, and you retain full control over cookie and ad preferences.'
+      },
+      {
+        q: 'Are there any paid coins or VIP locks on the UK & Europe filter?',
+        a: 'None at all. Unlike paywalled random chat apps, regional preferences and topic matching on talktostrangers.website are 100% free for everyone.'
+      },
+      {
+        q: 'How can I report spam or skip an unwanted match quickly?',
+        a: 'Press Esc or tap Next at any moment to move to a new stranger, or open the top-right three-dot menu to Block & skip or submit an immediate moderation report.'
+      }
+    ]
   },
   '/india': {
     region: 'asia',
     title: 'Talk to Strangers India: Free 1-on-1 Stranger Chat',
     description: 'Talk to random strangers from India and across Asia for free. Instant anonymous text chat with free interest matching—no registration, mobile friendly.',
+    keywords: 'talk to strangers india, talk to strangers online india, indian stranger chat, indian stranger chat online free, anonymous text chat india, anonymous chat india no login, random chat with strangers india, chat with indian strangers free, talk to random people india, random text chat india no sign up, desi stranger text chat clean, free mobile text chat india, 1 on 1 stranger chat india, talk to strangers asia, asian stranger text chat online, stranger chat mumbai delhi bangalore, hindi english stranger text chat, india anonymous 1 on 1 chat website',
     h1: 'Talk to strangers in India & across Asia.',
-    sub: 'Instant anonymous 1-on-1 text chat with free interest tags. Zero login.'
+    sub: 'Instant anonymous 1-on-1 text chat with free interest tags. Zero login.',
+    faqHeading: 'India & Asia Stranger Chat — FAQ',
+    intro: 'Designed to load fast even on 4G/5G mobile connections across India, South Asia, and Southeast Asia, our Asia lounge connects you 1-on-1 for clean, friendly text conversations about music, cricket, anime, tech, movies, and everyday life.',
+    faqs: [
+      {
+        q: 'Is Talk to Strangers India completely free on mobile phones?',
+        a: 'Yes. You can chat directly from Chrome or any mobile browser across India and Asia without installing an APK, signing in with Google, or entering an OTP.'
+      },
+      {
+        q: 'How much mobile data does text-only stranger chat use?',
+        a: 'Because our platform is pure text-only with lightweight SVG icons and zero video streaming, an entire hour of chatting uses less mobile data than loading a single short video.'
+      },
+      {
+        q: 'What topics are popular among India & Asia chatters?',
+        a: 'Tags like #music, #movies, #anime, #cricket, #coding, #gaming, and #nightowl are popular ways to find like-minded people across IST and Asian time zones.'
+      },
+      {
+        q: 'Can I keep talking to a good friend I meet here without sharing my phone number?',
+        a: 'Yes! Never share your personal phone number or WhatsApp with strangers. After 3 messages, tap the Add Friend icon in the top bar to save them safely inside your sidebar Friends list.'
+      },
+      {
+        q: 'How do you keep India & Asia chats respectful and spam-free?',
+        a: 'Automated link/phone filters, message rate limits, 18+ age rules, and one-tap reporting place abusive or spam IPs into our Quiet Zone cool-down so genuine users enjoy clean conversations.'
+      }
+    ]
   },
   '/anonymous-chat': {
     region: 'worldwide',
     title: 'Anonymous Chat Online: Free 1-on-1 Text Chat (No Signup)',
     description: 'Start a free anonymous chat online in one click. Private ephemeral 1-on-1 text conversations with strangers globally—no account, no app download.',
+    keywords: 'anonymous chat, anonymous chat online, anonymous chats, anonymous chat free, anonymous chat with strangers, anonymous text chat, anonymous chat website, anonymous chat sites, free anonymous text chat no login, anonymous chat no sign up, private 1 on 1 anonymous chat, ephemeral stranger chat, zero log anonymous chat, secret chat with strangers online, talk anonymously online free, no registration anonymous text chat, instant anonymous chat room 1 on 1, disappearing text chat online',
     h1: 'Anonymous 1-on-1 chat, zero trace left behind.',
-    sub: 'No email, no username, no saved history. Just real conversations.'
+    sub: 'No email, no username, no saved history. Just real conversations.',
+    faqHeading: 'Anonymous 1-on-1 Chat Online — FAQ',
+    intro: 'True anonymous chat means never trading away your email address, phone number, or social profile just to say hello. Our ephemeral 1-on-1 rooms live strictly in volatile memory while you talk and disappear the instant either person leaves.',
+    faqs: [
+      {
+        q: 'What makes this anonymous chat more private than regular social apps?',
+        a: 'Standard messaging apps tie every conversation to your phone number, contacts book, or public profile. Here, guest sessions require zero personal identifiers and have no public profile or message history.'
+      },
+      {
+        q: 'When are messages deleted after an anonymous chat ends?',
+        a: 'As soon as you tap Next, close your browser tab, or disconnect, the active 1-on-1 room is destroyed from server memory immediately.'
+      },
+      {
+        q: 'If I create an optional account to save friends, is my email still private?',
+        a: 'We never ask for an email address even on optional accounts—only a username, password, and a private Recovery Code generated for you, plus a toggle to hide your nickname whenever you want full guest anonymity.'
+      },
+      {
+        q: 'Can my chat partner see my IP address or exact city?',
+        a: 'Never. Your IP address is never exposed to other users—messages are relayed privately through our WebSocket server rather than peer-to-peer connections.'
+      },
+      {
+        q: 'What personal safety rules should I follow in anonymous chats?',
+        a: 'Keep real-world identifiers (full name, address, workplace, financial info, and external social handles) private, and use our built-in report menu if anyone violates community guidelines.'
+      }
+    ]
   },
   '/text-chat': {
     region: 'worldwide',
     title: 'Random Chat Text Only: Talk to Strangers Free (No Login)',
     description: 'Enjoy clean random chat text only with strangers worldwide. Instant 1-on-1 text conversations with free interest tags and region filters—no login, no camera needed.',
+    keywords: 'random chat text only, talk to strangers text, talk to strangers text chat, talk to strangers text only, talk to strangers text online free, chat random text chat, talk to random people text, text only stranger chat, text chat with strangers no camera, random text chat without video, browser text chat no microphone, free 1 on 1 text chat online, pure text stranger chat, written chat with strangers free, no webcam stranger chat, text only anonymous chat no sign up, light dark mode text chat online',
     h1: 'Clean, text-only chat with strangers.',
-    sub: 'Fast 1-on-1 stranger chat with free interest tags & region filters. No signup.'
+    sub: 'Fast 1-on-1 stranger chat with free interest tags & region filters. No signup.',
+    faqHeading: 'Text-Only Stranger Chat (No Camera) — FAQ',
+    intro: 'Prefer thoughtful written conversations over awkward webcam feeds? Our dedicated text-only lounge never asks for camera or microphone permissions, giving you a calm, distraction-free messaging space on desktop and mobile.',
+    faqs: [
+      {
+        q: 'Will Talk to Strangers ever ask for camera or microphone access?',
+        a: 'No. Our platform is engineered exclusively for written 1-on-1 text chat—there are no video streams, voice calls, or webcam prompts anywhere on the site.'
+      },
+      {
+        q: 'What messaging features are included inside the text chat window?',
+        a: 'You get live typing indicators, read/seen receipts, single-tap emoji reactions (❤️ 😂 😮 👍), quoted message replies, a random icebreaker dice button, and one-click .txt transcript saving.'
+      },
+      {
+        q: 'Can I use keyboard shortcuts while text chatting on a laptop or PC?',
+        a: 'Yes. Press Enter from the lobby to start matching, Enter to send messages (Shift+Enter for a new line), and Esc twice to skip smoothly to your next chat partner.'
+      },
+      {
+        q: 'Is there a Light Mode and Dark Mode for long reading sessions?',
+        a: 'Yes—tap the sun/moon icon in the top bar or sidebar anytime to switch between our crisp daylight dotted canvas and low-glare dark mode.'
+      },
+      {
+        q: 'Why do many people prefer text-only random chat over video chat?',
+        a: 'Text-only chat removes appearance pressure, prevents camera abuse, works quietly in public or late at night, and leads to deeper conversations around shared hobbies and ideas.'
+      }
+    ]
   },
   '/random-text-chat': {
     region: 'worldwide',
     title: 'Free Random Text Chat with Strangers — No Sign Up',
     description: 'Jump into a free random text chat with strangers online. Meet random people worldwide 1-on-1 with zero login, free topic matching, and private disappearing chats.',
+    keywords: 'random text chat, free random chat, random text chat with strangers, random text chat online, random text chat sites, chat with random people, talk to random people, talk to random people online free, instant random chat no login, 1 on 1 random stranger chat, random chat by interests, free random chat no sign up, meet random people online text, worldwide random text chat, fast random chat browser, random people chat website free',
     h1: 'Free random text chat with people worldwide.',
-    sub: '1-click anonymous matching with shared topics. No download, no login.'
+    sub: '1-click anonymous matching with shared topics. No download, no login.',
+    faqHeading: 'Free Random Text Chat Worldwide — FAQ',
+    intro: 'Meet someone completely new in under a second. Our random text chat pairs you 1-on-1 with online visitors across the globe, using optional shared topic tags and built-in icebreaker prompts to spark genuine conversations.',
+    faqs: [
+      {
+        q: 'How does the random text chat matchmaking algorithm pair people?',
+        a: 'When you click Start chatting, our server pairs you immediately with an available visitor, giving automatic priority bonus points whenever someone in the queue shares one or more of your interest tags.'
+      },
+      {
+        q: 'How do I break the ice when matched with a random person?',
+        a: 'You can tap one of the quick starter prompts on the room intro card, click the dice icon inside the message bar for a fun random question, or ask about a shared #topic shown at the top of the room.'
+      },
+      {
+        q: 'What happens if my internet briefly drops during a good random chat?',
+        a: 'Our server holds your active room open during a 10-second reconnection grace window so brief Wi-Fi or mobile signal hiccups automatically resume your chat without losing your partner.'
+      },
+      {
+        q: 'Can I chat with an AI partner if nobody is waiting at off-peak hours?',
+        a: 'Yes. If no human match is found within 10 seconds, an optional Chat with AI button appears—clearly marked with an AI badge—and alerts you with a 1-click Switch banner the moment a real stranger joins.'
+      },
+      {
+        q: 'Who is allowed to join this random text chat community?',
+        a: 'Talk to Strangers is open worldwide to respectful adults aged 18 and older who agree to our Terms of Service and Community Safety Guidelines.'
+      }
+    ]
   }
 };
+
+function buildFaqSectionHtml(cfg) {
+  const itemsHtml = cfg.faqs
+    .map(
+      (item, idx) =>
+        `          <details class="faq-item"${idx === 0 ? ' open' : ''}>\n` +
+        `            <summary>${escapeHtmlText(item.q)}</summary>\n` +
+        `            <p>${escapeHtmlText(item.a)}</p>\n` +
+        `          </details>`
+    )
+    .join('\n');
+  return (
+    `<section class="seo-card faq" aria-labelledby="faqHeading">\n` +
+    `          <h2 id="faqHeading">${escapeHtmlText(cfg.faqHeading)}</h2>\n` +
+    `          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;margin-bottom:10px;">${escapeHtmlText(cfg.intro)}</p>\n` +
+    `${itemsHtml}\n` +
+    `        </section>`
+  );
+}
+
+function buildStructuredDataJson(cfg, canonicalUrl) {
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: 'Talk to Strangers',
+        url: `${SITE_URL}/`,
+        inLanguage: 'en',
+        description: 'Free anonymous 1-on-1 global random text chat with free region and interest filters.'
+      },
+      {
+        '@type': 'WebApplication',
+        name: cfg.title,
+        url: canonicalUrl,
+        applicationCategory: 'SocialNetworkingApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: cfg.faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a }
+        }))
+      }
+    ]
+  };
+  return `<script type="application/ld+json">\n  ${JSON.stringify(graph)}\n  </script>`;
+}
 
 function renderSeoPage(routePath) {
   const cfg = SEO_VARIANTS[routePath] || SEO_VARIANTS['/'];
   const canonicalUrl = routePath === '/' ? `${SITE_URL}/` : `${SITE_URL}${routePath}`;
   return baseIndexHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${cfg.title}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${cfg.description}" />`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlText(cfg.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtmlText(cfg.description)}" />`)
+    .replace(/<meta name="keywords" content="[^"]*" \/>/, `<meta name="keywords" content="${escapeHtmlText(cfg.keywords)}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonicalUrl}" />`)
     .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonicalUrl}" />`)
-    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${cfg.title}" />`)
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${cfg.description}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${cfg.title}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${cfg.description}" />`)
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtmlText(cfg.title)}" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtmlText(cfg.description)}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeHtmlText(cfg.title)}" />`)
+    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeHtmlText(cfg.description)}" />`)
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, buildStructuredDataJson(cfg, canonicalUrl))
     .replace(/data-default-region="[^"]*"/, `data-default-region="${cfg.region}"`)
-    .replace(/<h1 class="hero-title" id="heroTitle">[\s\S]*?<\/h1>/, `<h1 class="hero-title" id="heroTitle">${cfg.h1}</h1>`)
-    .replace(/<p class="hero-sub" id="heroSub">[\s\S]*?<\/p>/, `<p class="hero-sub" id="heroSub">${cfg.sub}</p>`);
+    .replace(/<h1 class="hero-title" id="heroTitle">[\s\S]*?<\/h1>/, `<h1 class="hero-title" id="heroTitle">${escapeHtmlText(cfg.h1)}</h1>`)
+    .replace(/<p class="hero-sub" id="heroSub">[\s\S]*?<\/p>/, `<p class="hero-sub" id="heroSub">${escapeHtmlText(cfg.sub)}</p>`)
+    .replace(/<section class="seo-card faq" aria-labelledby="faqHeading">[\s\S]*?<\/section>/, buildFaqSectionHtml(cfg));
 }
 
 const renderedPages = {};
