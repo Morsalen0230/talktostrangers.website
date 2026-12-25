@@ -72,7 +72,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
 </head>
 <body data-default-region="worldwide">
@@ -387,7 +387,7 @@
           <div id="messagesList" class="messages-list hidden"></div>
           <div id="typingIndicator" class="typing-pill hidden">
             <span class="typing-dots"><span></span><span></span><span></span></span>
-            <span>Stranger is typing...</span>
+            <span id="typingText">Stranger is typing...</span>
           </div>
         </div>
 
@@ -479,6 +479,9 @@
       <button type="button" class="btn-fit-accept" id="acceptFriendInviteBtn">Join</button>
     </div>
   </div>
+
+  <!-- APP TOAST -->
+  <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- LIVE ADMIN POLL CARD -->
   <div id="livePollCard" class="live-poll-card hidden" role="dialog" aria-label="Quick Poll">
@@ -615,6 +618,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=4"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>

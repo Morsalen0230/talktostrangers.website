@@ -89,6 +89,8 @@
     cancelSearchBtn: $('cancelSearchBtn'),
     messagesList: $('messagesList'),
     typingIndicator: $('typingIndicator'),
+    typingText: $('typingText'),
+    appToast: $('appToast'),
     replyPreviewBar: $('replyPreviewBar'),
     replyPreviewWho: $('replyPreviewWho'),
     replyPreviewText: $('replyPreviewText'),
@@ -314,11 +316,34 @@
   function setChatInputEnabled(enabled) {
     if (el.messageInput) {
       el.messageInput.disabled = !enabled;
-      el.messageInput.placeholder = enabled ? 'Type a message' : 'Chat ended. Click Next to find someone new.';
+      el.messageInput.placeholder = enabled
+        ? 'Type a message'
+        : chatState === 'searching'
+          ? 'Finding a stranger...'
+          : chatState === 'reconnecting'
+            ? 'Reconnecting...'
+            : 'Chat ended — tap Next';
       if (enabled) el.messageInput.focus();
     }
     if (el.sendBtn) el.sendBtn.disabled = !enabled;
     if (el.icebreakerBtn) el.icebreakerBtn.disabled = !enabled;
+  }
+
+  let toastTimer = null;
+  function showToast(msg, duration = 2600) {
+    if (!el.appToast) return;
+    clearTimeout(toastTimer);
+    el.appToast.textContent = msg;
+    el.appToast.classList.remove('hidden');
+    toastTimer = setTimeout(() => {
+      if (el.appToast) el.appToast.classList.add('hidden');
+    }, duration);
+  }
+
+  function isAnyModalOpen() {
+    return [el.authModal, el.securityModal, el.reportModal, el.friendsModal, el.adminWarningModal].some(
+      (m) => m && !m.classList.contains('hidden')
+    );
   }
 
   function scrollToBottom() {
@@ -446,6 +471,12 @@
       if (barRect.top < bodyRect.top + 6) bar.classList.add('picker-below');
       if (barRect.left < bodyRect.left + 4) { bar.style.left = '0px'; bar.style.right = 'auto'; }
       else if (barRect.right > bodyRect.right - 4) { bar.style.right = '0px'; bar.style.left = 'auto'; }
+      const rect2 = bar.getBoundingClientRect();
+      if (rect2.right > bodyRect.right - 4) {
+        bar.style.transform = `translateX(-${Math.ceil(rect2.right - (bodyRect.right - 6))}px)`;
+      } else if (rect2.left < bodyRect.left + 4) {
+        bar.style.transform = `translateX(${Math.ceil((bodyRect.left + 6) - rect2.left)}px)`;
+      }
     }
   }
 
@@ -473,6 +504,16 @@
       qt.className = 'msg-quote-text';
       qt.textContent = replyTo.text;
       q.appendChild(qw); q.appendChild(qt);
+      if (replyTo.id) {
+        q.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = el.messagesList && el.messagesList.querySelector(`[data-msg-id="${CSS.escape(replyTo.id)}"]`);
+          if (!target) return;
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('flash-highlight');
+          setTimeout(() => target.classList.remove('flash-highlight'), 900);
+        });
+      }
       bubble.appendChild(q);
     }
 
@@ -1015,6 +1056,12 @@
   });
   socket.on('partner_typing', (t) => {
     if (chatState === 'connected' && el.typingIndicator) {
+      if (t && el.typingText) {
+        el.typingText.textContent =
+          partnerProfile && partnerProfile.displayName
+            ? `${partnerProfile.displayName} is typing...`
+            : 'Stranger is typing...';
+      }
       el.typingIndicator.classList.toggle('hidden', !t);
       if (t) scrollToBottom();
     }
@@ -1098,7 +1145,8 @@
     friendOnlineSet = new Set(Array.isArray(d.online) ? d.online : []);
     renderFriendsSidebar();
   });
-  socket.on('friend_invite_offline', () => alert('This friend is offline right now.'));
+  socket.on('friend_invite_offline', () => showToast('This friend is offline right now.'));
+  socket.on('friend_invite_sent', () => showToast('Chat invite sent! Waiting for reply...'));
   socket.on('friend_direct_invite_received', (d = {}) => {
     pendingInviteFrom = d.fromKey;
     const match = friendsList.find((f) => f.key === d.fromKey);
@@ -1498,6 +1546,7 @@
     el.icebreakerBtn.addEventListener('click', () => {
       if (chatState !== 'connected') return;
       el.messageInput.value = ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)];
+      resizeComposer();
       el.messageInput.focus();
     });
   }
@@ -1513,7 +1562,7 @@
       if (el.securityModal && !el.securityModal.classList.contains('hidden')) return closeSecurityModal();
       if (el.adminWarningModal && !el.adminWarningModal.classList.contains('hidden')) return hideAdminWarn();
       if (chatState === 'connected' || chatState === 'disconnected') handleNextClick();
-    } else if (e.key === 'Enter' && chatState === 'lobby' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON' && tag !== 'A') {
+    } else if (e.key === 'Enter' && chatState === 'lobby' && !isAnyModalOpen() && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON' && tag !== 'A') {
       requestStart();
     }
   });
